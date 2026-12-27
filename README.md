@@ -1,7 +1,8 @@
 A bit of JavaScript to create the
 [Gravitationism](https://blog.izs.me/2025/10/church-of-gravitationism/)
-[Solar](https://izs.me/solar-events.ics) and
-[Lunar](https://izs.me/months.ics) calendars.
+[Solar](https://gravitationism.izs.me/solar-events.ics) and
+[Lunar](https://gravitationism.izs.me/months.ics) calendars, and
+the [Wheel of the Year](https://gravitationism.izs.me).
 
 ## How The Calendar Works
 
