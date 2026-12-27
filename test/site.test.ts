@@ -16,6 +16,7 @@ import {
 } from '../site/src/gcal.ts'
 import { icons } from '../site/src/icons.ts'
 import {
+  iconAngle,
   lunarPart,
   lunarSvg,
   moonPath,
@@ -297,6 +298,27 @@ describe('wheel', () => {
     )
   })
 
+  test('one point of each icon is in the direction of the center', () => {
+    // On the seasonal calendar, summer is at the top and winter is at
+    // the bottom. These icons are in icons.ts as they are there.
+    assert.equal(iconAngle('summer', 0), 0)
+    assert.equal(iconAngle('winter', 0.5), 0)
+    // a star at the top has its point down
+    assert.equal(iconAngle('winter', 0), 180)
+    assert.equal(iconAngle('autumn', 0.25), 90)
+    // the cross-quarter icons there are each 15 degrees from a 6 part
+    // shape that has a point up
+    for (const [name, turn] of [
+      ['imbolc', 5 / 8],
+      ['beltane', 7 / 8],
+      ['lughnasadh', 1 / 8],
+      ['samhain', 3 / 8],
+    ] as const) {
+      const fromUp = ((iconAngle(name, turn) % 60) + 60) % 60
+      assert([15, 45].includes(fromUp), `${name}: ${fromUp}`)
+    }
+  })
+
   test('the year has 8 seasons, each with its icon and its days', () => {
     const svg = yearSvg(cal, g2)
     for (const name of seasonNames) {
@@ -322,6 +344,8 @@ describe('wheel', () => {
       svg,
       `<g class="icon" transform="translate(0 -${R.icon})">`,
     )
+    // the point of the winter star is down, in the direction of the hub
+    assert.contains(svg, '<g class="star"><g transform="rotate(180)">')
     assert.contains(svg, `data-at="${year.at}"`)
     assert.equal(svg.match(/class="apsis"/g)?.length, 2)
     assert.contains(svg, '<title>Perihelion</title>')

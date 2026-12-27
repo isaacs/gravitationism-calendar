@@ -5,7 +5,13 @@
 // goes counterclockwise, as the Earth goes around the Sun when seen
 // from the north. Turn 0 is at the top.
 
-import { capitalize, DAY, type Gcal, type Season } from './gcal.ts'
+import {
+  capitalize,
+  DAY,
+  type Gcal,
+  type Season,
+  type SeasonName,
+} from './gcal.ts'
 import { icons } from './icons.ts'
 
 /** radii of the rings, in a drawing of 1000 by 1000 */
@@ -93,6 +99,27 @@ export const solarLongitude = (season: Season, ms: number = season.at) =>
       (season.number - 1 + (ms - season.at) / (season.end - season.at))) %
   360
 
+// The direction of one point of each icon as it is in icons.ts, in
+// degrees clockwise from up.
+const iconPoint: Record<SeasonName, number> = {
+  winter: 0,
+  imbolc: 0,
+  spring: 0,
+  beltane: 30,
+  summer: 180,
+  lughnasadh: 30,
+  autumn: 0,
+  samhain: 0,
+}
+
+/**
+ * The angle to turn an icon, in degrees clockwise, so that one of its
+ * points is in the direction of the center of the wheel. The icon is
+ * at a position in turns, counterclockwise from the top.
+ */
+export const iconAngle = (name: SeasonName, turn: number): number =>
+  Math.round((180 - turn * 360 - iconPoint[name]) * 100) / 100
+
 /**
  * The parts of the wheel that are the same for all of a year: the
  * seasons, the days, the icons, the perihelion, and the aphelion.
@@ -126,9 +153,10 @@ export const yearSvg = (cal: Gcal, index: number): string => {
       `<line class="spoke" ${at('x1', 'y1', from, R.moonOut + 2)} ` +
         `${at('x2', 'y2', from, R.icon - 40)}/>`,
       `<g class="icon" transform="translate(${xy(from, R.icon)})">` +
-        `<g class="upright"><title>${capitalize(s.name)}</title>` +
-        `<circle class="hit" r="46"/>` +
+        `<title>${capitalize(s.name)}</title><circle class="hit" r="46"/>` +
+        `<g class="star"><g transform="rotate(${iconAngle(s.name, from)})">` +
         `<path transform="translate(-40 -40) scale(0.8)" d="${icons[s.name]}"/>` +
+        `</g></g><g class="upright">` +
         `<text class="lambda" y="56">λ☉ ${solarLongitude(s)}°</text>` +
         `</g></g>`,
       `</g>`,

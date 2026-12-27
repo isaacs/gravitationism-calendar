@@ -1,7 +1,8 @@
 // Make the files of the web site that are not in git: the data in
-// its small form, and the bundle of the browser code.
+// its small form, the calendar feeds, and the bundle of the browser
+// code.
 
-import { writeFileSync } from 'node:fs'
+import { copyFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { build } from 'rolldown'
 import { getMonths, getSeasons, loadSolarEvents } from '../src/index.ts'
@@ -13,6 +14,13 @@ writeFileSync(
   new URL('data.json', out),
   JSON.stringify(pack(getSeasons(), getMonths(), loadSolarEvents())),
 )
+
+for (const feed of ['months.ics', 'solar-events.ics']) {
+  copyFileSync(
+    new URL(`../ics/${feed}`, import.meta.url),
+    new URL(feed, out),
+  )
+}
 
 await build({
   input: fileURLToPath(new URL('../site/src/main.ts', import.meta.url)),

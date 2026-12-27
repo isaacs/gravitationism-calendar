@@ -258,9 +258,9 @@ main {
 .season-name {
   fill: #fff;
   font-family: var(--serif);
-  font-size: 23px;
+  font-size: 18px;
   font-variant: small-caps;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.12em;
   text-anchor: middle;
   paint-order: stroke;
   stroke: #05040fcc;
@@ -298,12 +298,12 @@ main {
   stroke-width: 1.6;
   stroke-linejoin: round;
   filter: drop-shadow(0 0 7px var(--c)) drop-shadow(0 0 18px var(--c));
-  transition: transform 0.25s;
-  transform-box: fill-box;
-  transform-origin: center;
 }
-.icon:hover path,
-.season.current .icon path {
+.icon .star {
+  transition: transform 0.25s;
+}
+.icon:hover .star,
+.season.current .icon .star {
   transform: scale(1.22);
 }
 .lambda {
