@@ -65,10 +65,9 @@ const seasonsFromEvents = (solarEvents: SolarEvent[]) => {
     solarEvents.filter(evt => isSeasonEvent(evt))
 
   for (let i = 0; i < seasonEvents.length; i++) {
-    const cur = seasonEvents[i]
+    const cur = seasonEvents[i]!
     const next = seasonEvents[i + 1]
     if (!next) continue
-    if (!isSeasonEvent(cur) || !isSeasonEvent(next)) continue
     const startDay = new Date(
       `${cur.date.getFullYear()}-${cur.date.getMonth() + 1}-${cur.date.getDate()}`,
     )

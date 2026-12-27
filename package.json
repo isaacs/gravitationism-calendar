@@ -70,6 +70,7 @@
     "url": "git+ssh://git@github.com/isaacs/gravitationism-calendar.git"
   },
   "ubq": {
+    "coverage": "full",
     "runs": [
       {
         "name": "pacific",

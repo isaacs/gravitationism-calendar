@@ -3,7 +3,16 @@
 
 import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
-import { assert, beforeAll, describe, markSource, test } from 'ubqtest'
+import {
+  assert,
+  beforeAll,
+  describe,
+  markSource,
+  mockImport,
+  spy,
+  stub,
+  test,
+} from 'ubqtest'
 import { getMonths, getSeasons, loadSolarEvents } from '../src/index.ts'
 import { describeDay, localDay, walk } from './oracle.ts'
 
@@ -177,6 +186,24 @@ describe('lunar feed', () => {
       assert.deepEqual(stable(file), stable(ics.trimEnd()))
     })
   }
+})
+
+describe('feed errors', () => {
+  test('an error of the ics package stops the command', async () => {
+    stub(process, 'argv', [process.argv[0]!, 'src/gen-ics.ts', 'months'])
+    const createEvents = spy((_events: unknown[], _headers: unknown) => ({
+      error: new Error('bad event'),
+    }))
+    await assert.rejects(
+      mockImport(
+        () => import('../src/gen-ics.ts'),
+        [[() => import('ics'), { createEvents }]],
+      ),
+      /bad event/,
+    )
+    assert.wasCalledTimes(createEvents, 1)
+    assert.equal(createEvents.calls[0]?.args[0].length, getMonths().length)
+  })
 })
 
 describe('gravdate', () => {

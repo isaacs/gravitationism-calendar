@@ -9,6 +9,7 @@ import {
   describe,
   markSource,
   mockImport,
+  spyOn,
   test,
   testdir,
 } from 'ubqtest'
@@ -146,6 +147,86 @@ describe('source data', () => {
     assert.deepEqual<unknown>(
       loadSolarEvents().map(e => ({ name: e.name, at: e.date.getTime() })),
       allEvents.filter(e => e.at > 0),
+    )
+  })
+})
+
+describe('data file parsers', () => {
+  // a mock of the folder that a module reads its data files from
+  const inFolder = (files: Record<string, string>) => {
+    const dir = testdir(files)
+    return { dataFile: (f: string) => join(dir, f) }
+  }
+
+  test('D5: loadSolarEvents ignores an empty line', async () => {
+    const { loadSolarEvents } = await mockImport(
+      () => import('../src/load-solar-events.ts'),
+      [
+        [
+          () => import('../src/folders.ts'),
+          inFolder({
+            'events.txt':
+              'summer 2000-06-21T01:48:00.000Z\n\n' +
+              'winter 1969-12-22T00:44:00.000Z\n' +
+              'perihelion 2000-01-03T05:00:00.000Z\n',
+          }),
+        ],
+      ],
+    )
+    // in time order, with no event before 1970
+    assert.deepEqual(loadSolarEvents(), [
+      { name: 'perihelion', date: new Date('2000-01-03T05:00:00.000Z') },
+      { name: 'summer', date: new Date('2000-06-21T01:48:00.000Z') },
+    ])
+  })
+
+  test('D5: loadSolarEvents refuses a line with no event name', async () => {
+    const { loadSolarEvents } = await mockImport(
+      () => import('../src/load-solar-events.ts'),
+      [
+        [
+          () => import('../src/folders.ts'),
+          inFolder({
+            'events.txt':
+              'summer 2000-06-21T01:48:00.000Z\n' +
+              'monsoon 2000-07-01T00:00:00.000Z\n',
+          }),
+        ],
+      ],
+    )
+    assert.throws(
+      () => loadSolarEvents(),
+      /line without name: monsoon 2000-07-01/,
+    )
+  })
+
+  test('D4: parse-lunar ignores a line that has no date', async () => {
+    const log = spyOn(console, 'log', () => {})
+    await mockImport(
+      () => import('../src/parse-lunar.ts'),
+      [
+        [
+          () => import('../src/folders.ts'),
+          inFolder({
+            'lunations.txt': [
+              'Phases of the Moon: 2001 to 2100',
+              ' Year      New Moon       First Quarter',
+              '',
+              // before the first solstice of the data
+              ' 1949   Jan 29  02:42     Feb  5  08:05',
+              ' 2000   Jan  6  18:14     Jan 14  13:34',
+              '        not a date        Feb 12  23:21',
+              '                          Mar 13  06:59',
+              '        Mar  6  05:17     Mar 13  06:59',
+              '',
+            ].join('\n'),
+          }),
+        ],
+      ],
+    )
+    assert.deepEqual(
+      log.calls.map(c => c.args),
+      [['2000-01-06T18:14:00.000Z'], ['2000-03-06T05:17:00.000Z']],
     )
   })
 })
