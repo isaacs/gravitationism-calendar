@@ -1,5 +1,4 @@
 import { readFileSync, writeFileSync } from 'fs'
-import { getSeasons } from './season.ts'
 import { dataFile } from './folders.ts'
 
 export const lunarMonthNames = [
@@ -33,58 +32,62 @@ const fromJson = (file: string): LunarMonth[] =>
     return s
   }) as LunarMonth[]
 
+/**
+ * Name each lunar month. A lunar month is the time from one new moon
+ * to the next. January is the month that contains the instant of a
+ * winter solstice: `start <= solstice < end`. The local day of the
+ * new moon and of the solstice has no effect.
+ *
+ * The lists must be in time order. The result has no month before
+ * the first January, and no month that starts after the last
+ * solstice, because their names are not known.
+ */
+export const nameMonths = (
+  newMoons: Date[],
+  solstices: Date[],
+): LunarMonth[] => {
+  const months: LunarMonth[] = []
+  // index of the first solstice that is not before this month
+  let s = 0
+  let whichMonth = -1
+  for (let i = 0; i < newMoons.length - 1; i++) {
+    const start = newMoons[i]!
+    const end = newMoons[i + 1]!
+    while (s < solstices.length && solstices[s]! < start) s++
+    const solstice = solstices[s]
+    if (!solstice) break
+    if (solstice < end) whichMonth = 0
+    else if (whichMonth === -1) continue
+    else whichMonth++
+    const name = lunarMonthNames[whichMonth]
+    if (!name) {
+      throw new Error(
+        `more than 13 lunar months before ${solstice.toISOString()}`,
+      )
+    }
+    months.push({ name, start, end })
+  }
+  return months
+}
+
+const lines = (file: string) =>
+  readFileSync(dataFile(file), 'utf8').trim().split('\n')
+
 let months: LunarMonth[]
 export const getMonths = (): LunarMonth[] => {
   if (months) return months
   try {
     return (months = fromJson(dataFile('months.json')))
   } catch {}
-  const solarSeasons = getSeasons()
-  const newMoons = readFileSync(dataFile('new-moons.txt'), 'utf8')
-    .trim()
-    .split('\n')
-    .map(d => new Date(d))
-    .filter(d => d.getTime() >= 0)
-  let whichMonth = 0
-  let season = 0
-  months = []
-  for (let i = 0; i < newMoons.length - 1; i++) {
-    const date = newMoons[i]
-    if (!date) continue
-    // only in the unix epoch!
-    if (date.getTime() < 0) continue
-    const start = new Date(
-      `${date.getUTCFullYear()}-${date.getUTCMonth() + 1}-${date.getUTCDate()}`,
-    )
-    const next = newMoons[i + 1]
-    if (!next) break
-    const end = new Date(
-      `${next.getUTCFullYear()}-${next.getUTCMonth() + 1}-${next.getUTCDate()}`,
-    )
-
-    // find the NEXT season. if it's Winter, and starts before this
-    // moon ends, then this is January
-    // otherwise, this is the next month
-    let s = solarSeasons[season]
-    //console.error(solarSeasons, s, season)
-    if (!s) break
-    while (s && s.date < start) {
-      s = solarSeasons[++season]
-    }
-    if (!s) break
-    if (s.date < end && s.name === 'winter') {
-      whichMonth = 0
-    } else {
-      whichMonth = whichMonth + 1
-    }
-    const name = lunarMonthNames[whichMonth]
-    if (!name) break
-    months.push({
-      name,
-      start: date,
-      end: next,
-    })
-  }
+  // Use each solstice and new moon of the data to find the names,
+  // then keep only the months in the Unix epoch.
+  const newMoons = lines('new-moons.txt').map(d => new Date(d))
+  const solstices = lines('events.txt')
+    .filter(line => line.startsWith('winter '))
+    .map(line => new Date(line.substring('winter '.length)))
+  months = nameMonths(newMoons, solstices).filter(
+    m => m.start.getTime() >= 0,
+  )
   writeFileSync(
     dataFile('months.json'),
     JSON.stringify(months, null, 2) + '\n',

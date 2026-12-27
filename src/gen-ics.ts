@@ -9,8 +9,9 @@ import { GravitationismDate } from './gravitationism-date.ts'
 const MONTHS = process.argv[2] === 'months'
 
 const headers: HeaderAttributes = {
-  productId:
-    MONTHS ? 'gravitationism-lunar-months' : 'gravitationism-seasons',
+  productId: MONTHS
+    ? 'gravitationism-lunar-months'
+    : 'gravitationism-seasons',
   method: 'PUBLISH',
   calName: `Gravitationism ${MONTHS ? 'Lunar' : 'Solar'} Calendar`,
 }
@@ -38,8 +39,10 @@ if (!MONTHS) {
     })
   }
 
-  for (const event of getSeasons()) {
-    const { date, name, days, gyear } = event
+  // each season event, with the event that ends the last season
+  const seasonEvents = loadSolarEvents().filter(e => isSeasonEvent(e))
+  for (const [i, event] of getSeasons().entries()) {
+    const { date, name, gyear } = event
     const cap = name.charAt(0).toUpperCase() + name.substring(1)
     eventList.push({
       ...headers,
@@ -52,15 +55,23 @@ if (!MONTHS) {
       duration: { hours: 1 },
     })
 
-    const e = new Date(date.getTime() + days * 24 * 60 * 60 * 1000)
-    for (
-      let s = date, day = 0;
-      s < e;
-      s = new Date(date.getTime() + day * 24 * 60 * 60 * 1000)
-    ) {
-      s = new Date(date.getTime() + day * 24 * 60 * 60 * 1000)
-      const end = new Date(date.getTime() + day * 24 * 60 * 60 * 1000)
+    // One event for each local day of the season. The season ends
+    // on the local day of the next solar event.
+    const next = seasonEvents[i + 1]!.date
+    const end = new Date(
+      next.getFullYear(),
+      next.getMonth(),
+      next.getDate(),
+    )
+    for (let day = 0; ; day++) {
+      const s = new Date(
+        date.getFullYear(),
+        date.getMonth(),
+        date.getDate() + day,
+      )
+      if (s >= end) break
       const g = new GravitationismDate(s)
+      const id = date.getTime() + day * 24 * 60 * 60 * 1000
       eventList.push({
         start: [s.getFullYear(), s.getMonth() + 1, s.getDate()],
         startInputType: 'local',
@@ -69,10 +80,9 @@ if (!MONTHS) {
         description: `${g.shortString}
 ${g.fullString}
 ${date.toISOString()}`,
-        uid: `${date.getFullYear()}-${name}-${day ? day + '-' : ''}${s.getTime()}`,
-        end: [end.getFullYear(), end.getMonth() + 1, end.getDate()],
+        uid: `${date.getFullYear()}-${name}-${day ? day + '-' : ''}${id}`,
+        end: [s.getFullYear(), s.getMonth() + 1, s.getDate()],
       })
-      day++
     }
   }
 } else {

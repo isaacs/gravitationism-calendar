@@ -5,6 +5,7 @@
 // converts between ISO 8601 Temporal.PlainDate objects and the
 // fields of the Gravitationism calendar.
 
+import { loadSolarEvents } from './load-solar-events.ts'
 import { getMonths, type LunarMonthName } from './months.ts'
 import { getSeasons, type SeasonName } from './season.ts'
 
@@ -108,9 +109,11 @@ export class GravitationismCalendar {
     const seasons = getSeasons()
     const lastSeason = seasons[seasons.length - 1]!
     this.#seasons = seasons.map(s => localDate(s.date, timeZone))
-    this.#seasons.push(
-      this.#seasons[seasons.length - 1]!.add({ days: lastSeason.days }),
-    )
+    // the last season ends at the last winter solstice of the data
+    const end = loadSolarEvents()
+      .filter(e => e.name === 'winter')
+      .at(-1)!
+    this.#seasons.push(localDate(end.date, timeZone))
     this.#seasonNames = seasons.map(s => s.name)
     this.#winter = this.#seasonNames.indexOf('winter')
     this.#firstYear = seasons[this.#winter]!.gyear
@@ -119,10 +122,6 @@ export class GravitationismCalendar {
     const months = getMonths()
     this.#months = months.map(m => localDate(m.start, timeZone))
     this.#monthNames = months.map(m => m.name)
-    // The data stops before the last year ends. The month after the
-    // last month in the data is January.
-    this.#months.push(localDate(months[months.length - 1]!.end, timeZone))
-    this.#monthNames.push('January')
   }
 
   // the ISO date, and the index of the season that contains it
@@ -293,8 +292,8 @@ export class GravitationismCalendar {
       mid = this.dateAdd(a.iso, { months })
     }
     const days = mid.until(b.iso).days
-    return unit === 'year' ?
-        new Temporal.Duration(
+    return unit === 'year'
+      ? new Temporal.Duration(
           Math.trunc(months / SEASONS),
           months % SEASONS,
           0,
