@@ -81,7 +81,7 @@ export const seasons: Season[] = []
     if (year === undefined || !next || !isSeason(e.name)) continue
     seasons.push({
       name: e.name,
-      number: seasonOrder.indexOf(e.name) + 1,
+      number: seasonOrder.indexOf(e.name),
       year,
       at: e.at,
       end: next.at,

@@ -20,9 +20,9 @@ export type GravitationismDateLike =
 export type GravitationismDateFields = {
   /** Gravitationism epoch year */
   year: number
-  /** season number, 1 (winter) through 8 (samhain) */
+  /** season number, 0 (winter) through 7 (samhain) */
   month?: number
-  /** `M01` (winter) through `M08` (samhain) */
+  /** `M00` (winter) through `M07` (samhain) */
   monthCode?: string
   /** day within the season, zero-indexed */
   day: number
@@ -80,7 +80,7 @@ const clamp = (
  * The Gravitationism calendar, for use with Temporal objects.
  *
  * The year is the Gravitationism epoch year. The months are the 8
- * solar seasons, numbered from 1 (winter). The day is the day within
+ * solar seasons, numbered from 0 (winter). The day is the day within
  * the season, counted from 0.
  *
  * A season starts on the local day that contains the moment of the
@@ -149,13 +149,13 @@ export class GravitationismCalendar {
     return this.#firstYear + Math.floor((i - this.#winter) / SEASONS)
   }
 
-  /** season number, 1 (winter) through 8 (samhain) */
+  /** season number, 0 (winter) through 7 (samhain) */
   month(date: GravitationismDateLike): number {
     const { i } = this.#find(date)
-    return ((i - this.#winter) % SEASONS) + 1
+    return (i - this.#winter) % SEASONS
   }
 
-  /** `M01` (winter) through `M08` (samhain) */
+  /** `M00` (winter) through `M07` (samhain) */
   monthCode(date: GravitationismDateLike): string {
     return `M0${this.month(date)}`
   }
@@ -224,7 +224,7 @@ export class GravitationismCalendar {
   ): Temporal.PlainDate {
     let { year, month, monthCode, day } = fields
     if (monthCode !== undefined) {
-      const m = /^M0([1-8])$/.exec(monthCode)
+      const m = /^M0([0-7])$/.exec(monthCode)
       if (!m) throw new RangeError(`invalid monthCode: ${monthCode}`)
       const n = Number(m[1])
       if (month !== undefined && month !== n) {
@@ -239,8 +239,8 @@ export class GravitationismCalendar {
     clamp('year', year, this.#firstYear, this.#lastYear, {
       overflow: 'reject',
     })
-    month = clamp('month', month, 1, SEASONS, options)
-    const i = this.#winter + (year - this.#firstYear) * SEASONS + month - 1
+    month = clamp('month', month, 0, SEASONS - 1, options)
+    const i = this.#winter + (year - this.#firstYear) * SEASONS + month
     day = clamp('day', day, 0, this.#days(i, i + 1) - 1, options)
     return this.#seasons[i]!.add({ days: day })
   }
@@ -261,7 +261,7 @@ export class GravitationismCalendar {
     const moved = this.dateFromFields(
       {
         year: this.#firstYear + Math.floor(n / SEASONS),
-        month: (((n % SEASONS) + SEASONS) % SEASONS) + 1,
+        month: ((n % SEASONS) + SEASONS) % SEASONS,
         day: this.#seasons[i]!.until(iso).days,
       },
       options,

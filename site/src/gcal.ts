@@ -129,7 +129,7 @@ export const isoFromDay = (day: number): string =>
 
 export type Season = {
   name: SeasonName
-  /** 1 (winter) through 8 (samhain) */
+  /** 0 (winter) through 7 (samhain) */
   number: number
   year: number
   /** the instant of the solar event, in ms */
@@ -215,7 +215,7 @@ export class Gcal {
       const year = new Date(at).getUTCFullYear() - 2024 + (n === 0 ? 1 : 0)
       return {
         name: seasonNames[n]!,
-        number: n + 1,
+        number: n,
         year,
         at,
         end: next ? next[1] * MINUTE : end,

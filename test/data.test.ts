@@ -245,11 +245,11 @@ describe('seasons', () => {
     )
   })
 
-  test('S2: the season numbers are 1 (winter) through 8 (samhain)', () => {
+  test('S2: the season numbers are 0 (winter) through 7 (samhain)', () => {
     assert.deepEqual(
       seasonNumber,
       Object.fromEntries(
-        seasonOrder.map((name, i) => [name, i + 1]),
+        seasonOrder.map((name, i) => [name, i]),
       ) as Record<(typeof seasonOrder)[number], number>,
     )
   })

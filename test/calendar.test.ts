@@ -111,7 +111,7 @@ for (const zone of zones) {
       )
       const bad: unknown[] = []
       for (const [year, count] of yearDays) {
-        const date = cal.dateFromFields({ year, month: 1, day: 0 })
+        const date = cal.dateFromFields({ year, month: 0, day: 0 })
         const got = [cal.daysInYear(date), cal.inLeapYear(date)]
         const want = [count, count === 366]
         if (got.join() !== want.join()) bad.push({ year, got, want })
@@ -183,7 +183,7 @@ describe('days near a solstice and a new moon', () => {
     [
       '1995-12-21',
       'America/Los_Angeles',
-      'G-29-08-44',
+      'G-29-07-44',
       'January',
       0,
       false,
@@ -191,26 +191,26 @@ describe('days near a solstice and a new moon', () => {
     [
       '1995-12-22',
       'America/Los_Angeles',
-      'G-28-01-00',
+      'G-28-00-00',
       'January',
       1,
       false,
     ],
-    ['1995-12-22', 'UTC', 'G-28-01-00', 'January', 0, true],
+    ['1995-12-22', 'UTC', 'G-28-00-00', 'January', 0, true],
     [
       '2014-12-21',
       'America/Los_Angeles',
-      'G-9-01-00',
+      'G-9-00-00',
       'Primember',
       0,
       false,
     ],
-    ['2014-12-21', 'UTC', 'G-9-01-00', 'January', 29, false],
-    ['2014-12-22', 'UTC', 'G-9-01-01', 'Primember', 0, false],
+    ['2014-12-21', 'UTC', 'G-9-00-00', 'January', 29, false],
+    ['2014-12-22', 'UTC', 'G-9-00-01', 'Primember', 0, false],
     [
       '2033-12-20',
       'America/Los_Angeles',
-      'G9-08-44',
+      'G9-07-44',
       'January',
       29,
       false,
@@ -218,17 +218,17 @@ describe('days near a solstice and a new moon', () => {
     [
       '2033-12-21',
       'America/Los_Angeles',
-      'G10-01-00',
+      'G10-00-00',
       'Primember',
       0,
       false,
     ],
-    ['2033-12-21', 'UTC', 'G10-01-00', 'Primember', 0, false],
-    ['2033-12-21', 'Asia/Dhaka', 'G10-01-00', 'January', 29, false],
-    ['2033-12-22', 'Asia/Dhaka', 'G10-01-01', 'Primember', 0, false],
-    ['2052-12-20', 'America/Los_Angeles', 'G29-01-00', 'January', 0, true],
-    ['2052-12-21', 'UTC', 'G29-01-00', 'January', 0, true],
-    ['2052-12-21', 'Pacific/Tongatapu', 'G29-01-00', 'January', 0, true],
+    ['2033-12-21', 'UTC', 'G10-00-00', 'Primember', 0, false],
+    ['2033-12-21', 'Asia/Dhaka', 'G10-00-00', 'January', 29, false],
+    ['2033-12-22', 'Asia/Dhaka', 'G10-00-01', 'Primember', 0, false],
+    ['2052-12-20', 'America/Los_Angeles', 'G29-00-00', 'January', 0, true],
+    ['2052-12-21', 'UTC', 'G29-00-00', 'January', 0, true],
+    ['2052-12-21', 'Pacific/Tongatapu', 'G29-00-00', 'January', 0, true],
   ]
   const pad2 = (n: number) => String(n).padStart(2, '0')
   for (const [day, zone, short, month, lunarDay, aligned] of cases) {
@@ -281,8 +281,8 @@ describe('README examples', () => {
     assert.equal(cal.id, 'gravitationism')
     assert.equal(cal.timeZone, 'America/Los_Angeles')
     assert.equal(cal.year(date), 2)
-    assert.equal(cal.month(date), 2)
-    assert.equal(cal.monthCode(date), 'M02')
+    assert.equal(cal.month(date), 1)
+    assert.equal(cal.monthCode(date), 'M01')
     assert.equal(cal.season(date), 'imbolc')
     assert.equal(cal.day(date), 38)
     assert.equal(cal.lunarMonth(date), 'Duember')
@@ -291,7 +291,7 @@ describe('README examples', () => {
 
   test('GC5: G2 Summer is 2026-06-21', () => {
     assert.equal(
-      cal.dateFromFields({ year: 2, month: 5, day: 0 }).toString(),
+      cal.dateFromFields({ year: 2, month: 4, day: 0 }).toString(),
       '2026-06-21',
     )
   })
@@ -362,12 +362,12 @@ describe('calendar methods', () => {
 
   test('GC6: monthCode in place of month', () => {
     assert.equal(
-      cal.dateFromFields({ year: 2, monthCode: 'M05', day: 0 }).toString(),
+      cal.dateFromFields({ year: 2, monthCode: 'M04', day: 0 }).toString(),
       '2026-06-21',
     )
     assert.equal(
       cal
-        .dateFromFields({ year: 2, month: 5, monthCode: 'M05', day: 3 })
+        .dateFromFields({ year: 2, month: 4, monthCode: 'M04', day: 3 })
         .toString(),
       '2026-06-24',
     )
@@ -375,13 +375,13 @@ describe('calendar methods', () => {
       () =>
         cal.dateFromFields({
           year: 2,
-          month: 4,
-          monthCode: 'M05',
+          month: 3,
+          monthCode: 'M04',
           day: 0,
         }),
       RangeError,
     )
-    for (const monthCode of ['M00', 'M09', 'M5', 'M05L', '5']) {
+    for (const monthCode of ['M08', 'M09', 'M4', 'M04L', '4']) {
       assert.throws(
         () => cal.dateFromFields({ year: 2, monthCode, day: 0 }),
         RangeError,
@@ -393,12 +393,12 @@ describe('calendar methods', () => {
 
   test('GC6: fields that are not integers, and years with no data', () => {
     const bad = [
-      { year: 2.5, month: 5, day: 0 },
-      { year: 2, month: 5.5, day: 0 },
-      { year: 2, month: 5, day: 0.5 },
-      { year: NaN, month: 5, day: 0 },
-      { year: -54, month: 5, day: 0 },
-      { year: 77, month: 1, day: 0 },
+      { year: 2.5, month: 4, day: 0 },
+      { year: 2, month: 4.5, day: 0 },
+      { year: 2, month: 4, day: 0.5 },
+      { year: NaN, month: 4, day: 0 },
+      { year: -54, month: 4, day: 0 },
+      { year: 77, month: 0, day: 0 },
     ]
     for (const fields of bad) {
       assert.throws(
@@ -408,11 +408,11 @@ describe('calendar methods', () => {
       )
     }
     assert.equal(
-      cal.dateFromFields({ year: -53, month: 1, day: 0 }).toString(),
+      cal.dateFromFields({ year: -53, month: 0, day: 0 }).toString(),
       firstYearDay(zone),
     )
     assert.equal(
-      cal.dateFromFields({ year: 76, month: 8, day: 43 }).toString(),
+      cal.dateFromFields({ year: 76, month: 7, day: 43 }).toString(),
       addDays(endDay(zone), -1),
     )
   })
@@ -420,7 +420,7 @@ describe('calendar methods', () => {
   test('GC7: overflow', () => {
     // G2 Imbolc has 45 days: 0 through 44
     const last = cal
-      .dateFromFields({ year: 2, month: 2, day: 44 })
+      .dateFromFields({ year: 2, month: 1, day: 44 })
       .toString()
     assert.equal(last, '2026-03-19')
     const f = (
@@ -434,16 +434,16 @@ describe('calendar methods', () => {
           overflow ? { overflow } : {},
         )
         .toString()
-    assert.equal(f(2, 45), last)
-    assert.equal(f(2, 999, 'constrain'), last)
-    assert.equal(f(2, -1), '2026-02-03')
-    assert.equal(f(0, 0), '2025-12-21')
-    assert.equal(f(9, 0), '2026-11-07')
-    assert.throws(() => f(2, 45, 'reject'), RangeError)
-    assert.throws(() => f(2, -1, 'reject'), RangeError)
-    assert.throws(() => f(0, 0, 'reject'), RangeError)
-    assert.throws(() => f(9, 0, 'reject'), RangeError)
-    assert.equal(f(2, 44, 'reject'), last)
+    assert.equal(f(1, 45), last)
+    assert.equal(f(1, 999, 'constrain'), last)
+    assert.equal(f(1, -1), '2026-02-03')
+    assert.equal(f(-1, 0), '2025-12-21')
+    assert.equal(f(8, 0), '2026-11-07')
+    assert.throws(() => f(1, 45, 'reject'), RangeError)
+    assert.throws(() => f(1, -1, 'reject'), RangeError)
+    assert.throws(() => f(-1, 0, 'reject'), RangeError)
+    assert.throws(() => f(8, 0, 'reject'), RangeError)
+    assert.equal(f(1, 44, 'reject'), last)
   })
 
   test('GC8: dateAdd adds years and seasons, and keeps the season day', () => {
@@ -459,23 +459,23 @@ describe('calendar methods', () => {
     assert.equal(add(day, { weeks: 1, days: 2 }), '2026-03-22')
     assert.equal(add(day, { weeks: -1, days: -2 }), '2026-03-04')
     assert.equal(add(day, 'P1M'), '2026-04-27')
-    assert.equal(add(day, { months: -1 }), describe2(2, 1, 38))
-    assert.equal(add(day, { years: 1 }), describe2(3, 2, 38))
-    assert.equal(add(day, { years: -1 }), describe2(1, 2, 38))
-    assert.equal(add(day, { years: -1, months: -1 }), describe2(1, 1, 38))
+    assert.equal(add(day, { months: -1 }), describe2(2, 0, 38))
+    assert.equal(add(day, { years: 1 }), describe2(3, 1, 38))
+    assert.equal(add(day, { years: -1 }), describe2(1, 1, 38))
+    assert.equal(add(day, { years: -1, months: -1 }), describe2(1, 0, 38))
     assert.equal(add(day, { months: 8 }), add(day, { years: 1 }))
-    assert.equal(add(day, { months: -9 }), describe2(1, 1, 38))
+    assert.equal(add(day, { months: -9 }), describe2(1, 0, 38))
     assert.equal(
       add(day, { years: 1, months: 1, weeks: 1, days: 1 }),
-      addDays(describe2(3, 3, 38), 8),
+      addDays(describe2(3, 2, 38), 8),
     )
     // Summer has 47 or 48 days, and Winter has 44 or 45
     const summer = cal
-      .dateFromFields({ year: 2, month: 5, day: 46 })
+      .dateFromFields({ year: 2, month: 4, day: 46 })
       .toString()
     assert.equal(cal.daysInMonth(summer), 47)
     const winter3 = cal
-      .dateFromFields({ year: 3, month: 1, day: 0 })
+      .dateFromFields({ year: 3, month: 0, day: 0 })
       .toString()
     const winterDays = cal.daysInMonth(winter3)
     assert.equal(

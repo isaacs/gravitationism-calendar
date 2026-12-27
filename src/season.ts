@@ -24,14 +24,14 @@ export type SolarSeason = {
 }
 
 export const seasonNumber: Record<SeasonName, number> = {
-  winter: 1,
-  imbolc: 2,
-  spring: 3,
-  beltane: 4,
-  summer: 5,
-  lughnasadh: 6,
-  autumn: 7,
-  samhain: 8,
+  winter: 0,
+  imbolc: 1,
+  spring: 2,
+  beltane: 3,
+  summer: 4,
+  lughnasadh: 5,
+  autumn: 6,
+  samhain: 7,
 }
 
 export const isSeasonName = (s: unknown): s is SeasonName =>

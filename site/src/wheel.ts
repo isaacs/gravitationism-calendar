@@ -95,8 +95,7 @@ const textArc = (from: number, to: number, r: number) =>
  */
 export const solarLongitude = (season: Season, ms: number = season.at) =>
   (270 +
-    45 *
-      (season.number - 1 + (ms - season.at) / (season.end - season.at))) %
+    45 * (season.number + (ms - season.at) / (season.end - season.at))) %
   360
 
 // The direction of one point of each icon as it is in icons.ts, in

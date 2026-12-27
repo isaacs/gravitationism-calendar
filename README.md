@@ -49,11 +49,11 @@ they are sort of "extra". Normal time keeping is done with the
 number of the Gravitationism year (with G0 corresponding roughly
 to CE 2024), running from one winter solstice to the next. For
 example, the conventional ISO date 2026-03-13 would be written in
-its short form as `G2-02-38`, or long form `Friday, G2 Imbolc 38,
+its short form as `G2-01-38`, or long form `Friday, G2 Imbolc 38,
 Day 24 of Duember`.
 
 Note that season dates are zero-indexed, and the first day of the
-season is not given a number, so 2026-06-21 would be `G2-05-00` or
+season is not given a number, so 2026-06-21 would be `G2-04-00` or
 `Sunday, G2 Summer, Day 7 of Sexember`.
 
 The included `GravitationismDate` class is included that will do
@@ -82,7 +82,7 @@ GravitationismDate {
   lunarDate: 21,
   isoDate: 2024-06-27T19:00:00.000Z,
   fullString: 'Thursday, G0 Summer 7, Day 21 of Sexember',
-  shortString: 'G0-05-07'
+  shortString: 'G0-04-07'
 }
 */
 ```
@@ -95,7 +95,7 @@ GravitationismDate {
 calendar. It needs a JavaScript runtime that has `Temporal`.
 
 The year is the Gravitationism year. The months are the 8
-seasons, numbered from 1 (winter). The day is the day within the
+seasons, numbered from 0 (winter). The day is the day within the
 season, counted from 0.
 
 A season starts on the local day that contains the solar event,
@@ -109,8 +109,8 @@ const cal = new GravitationismCalendar('America/Los_Angeles')
 const date = Temporal.PlainDate.from('2026-03-13')
 
 cal.year(date) // 2
-cal.month(date) // 2
-cal.monthCode(date) // 'M02'
+cal.month(date) // 1
+cal.monthCode(date) // 'M01'
 cal.season(date) // 'imbolc'
 cal.day(date) // 38
 cal.lunarMonth(date) // 'Duember'

@@ -40,7 +40,7 @@ contain `b`.
   is the name of the solar event that starts it.
 - **S2** A year is the interval `[winter solstice, next winter
   solstice)`. It has 8 seasons, in the order of D1. Their numbers
-  are 1 (winter) through 8 (samhain).
+  are 0 (winter) through 7 (samhain).
 - **S3** Year G0 starts at the winter solstice of December 2023
   (2023-12-22T03:28Z). Year G(n) starts at the winter solstice of
   December of CE year 2023 + n. Years before G0 are negative.
@@ -166,7 +166,7 @@ Examples for Z8 and Z9:
 - **T1** The short form is `G<year>-<season number>-<season day>`.
   The season number and the season day each have 2 digits, with a
   zero in front if necessary. The year has no added zero.
-  Example: `G2-02-38`. A negative year has a minus sign: `G-9-01-00`.
+  Example: `G2-01-38`. A negative year has a minus sign: `G-9-00-00`.
 - **T2** The long form is `<weekday>, G<year> <Season>[ <season
   day>], [Day <lunar day> of ]<Month>`. Example: `Friday, G2
   Imbolc 38, Day 24 of Duember`.
@@ -211,7 +211,7 @@ is the zone of the system.
   end of R1 (the last day of G76). A date that is not in this
   range throws a `RangeError`.
 - **GC2** `year`, `season`, and `day` obey Z1 through Z3. `month`
-  is the season number of S2. `monthCode` is `M01` through `M08`.
+  is the season number of S2. `monthCode` is `M00` through `M07`.
 - **GC3** `lunarMonth` and `lunarDay` obey Z4 and Z5.
 - **GC4** `dayOfYear` is the count of days from the first day of
   the year. The first day is day 0. `daysInMonth` is the count of
