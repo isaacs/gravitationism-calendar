@@ -14,9 +14,11 @@
     "ics": "^3.8.1",
     "oxfmt": "^0.84.0",
     "oxlint": "^1.99.0",
+    "rolldown": "^1.6.0",
     "ts-ics": "^2.1.0",
     "tshy": "^5.1.0",
-    "ubqtest": "^2.0.0"
+    "ubqtest": "^2.0.0",
+    "wrangler": "^4.177.0"
   },
   "exports": {
     "./package.json": "./package.json",
@@ -73,6 +75,9 @@
     "prepare": "npm run build",
     "prepublish": "npm run build",
     "preversion": "npm run build",
+    "site:build": "node scripts/build-site.ts",
+    "site:deploy": "wrangler deploy",
+    "site:dev": "wrangler dev",
     "snap": "ubq --update",
     "solar-ics": "npm run build --silent && node dist/esm/gen-ics.js",
     "test": "ubq",

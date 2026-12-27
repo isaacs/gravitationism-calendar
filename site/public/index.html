@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gravitationism: the wheel of the year</title>
+    <meta
+      name="description"
+      content="The Gravitationism calendar: 8 seasons from the orbit of the Earth, and lunar months from new moon to new moon." />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body data-season="winter">
+    <div class="sky" aria-hidden="true"><i id="stars"></i></div>
+
+    <header>
+      <p class="eyebrow">☉ Church of Gravitationism ☾</p>
+      <h1>The Wheel of the Year</h1>
+    </header>
+
+    <main>
+      <section class="stage">
+        <svg
+          id="wheel"
+          viewBox="-500 -500 1000 1000"
+          role="img"
+          aria-label="The wheel of the year. Drag it to move in time.">
+          <defs>
+            <radialGradient id="shade" r="0.5">
+              <stop offset="0.3" stop-color="#05040f" stop-opacity="0.5" />
+              <stop
+                offset="0.66"
+                stop-color="#05040f"
+                stop-opacity="0.1" />
+              <stop offset="1" stop-color="#05040f" stop-opacity="0" />
+            </radialGradient>
+            <radialGradient id="sun">
+              <stop offset="0" stop-color="#fffbe0" />
+              <stop offset="0.45" stop-color="#ffd34d" />
+              <stop offset="1" stop-color="#ff8a00" />
+            </radialGradient>
+            <radialGradient id="corona">
+              <stop
+                offset="0.3"
+                stop-color="#ffc94d"
+                stop-opacity="0.55" />
+              <stop offset="1" stop-color="#ffc94d" stop-opacity="0" />
+            </radialGradient>
+            <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="6" result="b" />
+              <feMerge>
+                <feMergeNode in="b" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          <g id="halo" class="drift"></g>
+          <circle class="orbit" r="352" />
+          <circle class="orbit" r="292" />
+
+          <g id="spin">
+            <g id="year"></g>
+            <circle class="glass" r="270" fill="url(#shade)" />
+            <g id="lunar"></g>
+          </g>
+
+          <g class="sun">
+            <circle r="150" fill="url(#corona)" />
+            <g id="rays" class="drift fast"></g>
+            <circle r="46" fill="url(#sun)" filter="url(#glow)" />
+          </g>
+
+          <g class="pointer">
+            <path class="needle" d="M0 -92L0 -270" />
+            <path class="needle bright" d="M0 -452L0 -470" />
+            <path class="arrow" d="M0 -446L-9 -464L9 -464Z" />
+            <circle class="earth" cy="-279" r="8" filter="url(#glow)" />
+            <text class="now-label" y="-478">NOW</text>
+          </g>
+        </svg>
+        <p class="hint">
+          Drag the wheel, or scroll on it, to move in time.
+        </p>
+      </section>
+
+      <section class="panel" aria-live="polite">
+        <p class="short" id="short">G</p>
+        <h2 id="long">The data is loading</h2>
+        <p class="iso">
+          <span id="iso"></span>
+          <span id="aligned" hidden>✦ aligned ✦</span>
+        </p>
+
+        <div class="cards">
+          <article class="card season-card">
+            <svg class="big-icon" viewBox="0 0 100 100" aria-hidden="true">
+              <path id="season-icon" />
+            </svg>
+            <div>
+              <h3 id="season-name">Season</h3>
+              <p id="season-day"></p>
+              <div class="bar"><i id="season-bar"></i></div>
+              <p class="fine" id="season-sun"></p>
+            </div>
+          </article>
+
+          <article class="card moon-card">
+            <svg
+              class="big-icon moon"
+              viewBox="-1.25 -1.25 2.5 2.5"
+              aria-hidden="true">
+              <circle class="moon-dark" r="1" />
+              <path id="moon-lit" />
+              <circle class="moon-rim" r="1" />
+            </svg>
+            <div>
+              <h3 id="month-name">Lunar month</h3>
+              <p id="month-day"></p>
+              <div class="bar moon-bar"><i id="month-bar"></i></div>
+              <p class="fine" id="moon-phase"></p>
+            </div>
+          </article>
+
+          <article class="card next-card">
+            <h3 id="next-name">Next solar event</h3>
+            <p id="next-when"></p>
+            <p class="fine" id="year-day"></p>
+          </article>
+        </div>
+
+        <nav
+          class="seasons"
+          id="seasons"
+          aria-label="Go to a season of this year"></nav>
+
+        <form class="controls" id="controls">
+          <button
+            type="button"
+            id="prev"
+            title="One day back (left arrow)">
+            ◀
+          </button>
+          <input type="date" id="date" aria-label="ISO date" required />
+          <button
+            type="button"
+            id="next"
+            title="One day forward (right arrow)">
+            ▶
+          </button>
+          <button
+            type="button"
+            id="now"
+            title="Go to the current time (Home)">
+            Now
+          </button>
+          <button
+            type="button"
+            id="play"
+            title="Let time run (space)"
+            aria-pressed="false">
+            ⏵ Run
+          </button>
+        </form>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        Seasons start at the instant of a solar event. Months go from new
+        moon to new moon, and January is the month that contains the winter
+        solstice. All dates are for your time zone.
+      </p>
+      <p>
+        <a href="https://blog.izs.me/2025/10/church-of-gravitationism/"
+          >What is this?</a
+        >
+        ·
+        <a href="https://github.com/isaacs/gravitationism-calendar"
+          >Source</a
+        >
+        ·
+        <a href="https://izs.me/solar-events.ics">Solar calendar feed</a> ·
+        <a href="https://izs.me/months.ics">Lunar calendar feed</a> ·
+        <a href="api/date">JSON</a>
+      </p>
+    </footer>
+  </body>
+</html>

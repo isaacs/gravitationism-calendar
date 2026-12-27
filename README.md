@@ -147,3 +147,22 @@ make clean all
 ```
 
 and then pull them out of the `./ics` folder.
+
+## Web site
+
+The `site` folder has a web page that shows the wheel of the year
+for the current date. You can drag the wheel, or enter an ISO
+date, to see other dates. It runs as a Cloudflare Worker with
+static assets.
+
+```
+npm run site:dev     # run it on this computer
+npm run site:deploy  # deploy it with wrangler
+```
+
+The Worker also gives a date as JSON. `tz` is an IANA time zone.
+If it is absent, the Worker uses the zone of the request.
+
+```
+GET /api/date?date=2026-03-13&tz=America/Los_Angeles
+```

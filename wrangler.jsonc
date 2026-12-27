@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "gravitationism-calendar",
+  "main": "site/worker.ts",
+  "compatibility_date": "2026-12-01",
+  // The files of site/public are served as they are. The Worker gets
+  // each request that is not for one of them.
+  "assets": {
+    "directory": "site/public",
+    "binding": "ASSETS",
+  },
+  // makes site/public/app.js and site/public/data.json
+  "build": {
+    "command": "node scripts/build-site.ts",
+  },
+}

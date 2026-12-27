@@ -1,3 +1,7 @@
 /node_modules
 /docs
 /dist
+/.wrangler
+/site/public/app.js
+/site/public/app.js.map
+/site/public/data.json
