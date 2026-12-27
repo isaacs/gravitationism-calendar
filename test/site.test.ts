@@ -153,6 +153,43 @@ describe('gcal', () => {
     assert.greaterThan(count, 47_000)
   })
 
+  test(`each Aligned January and each Fayember, in ${zone}`, () => {
+    const aligned: string[] = []
+    const fayembers: string[] = []
+    for (const d of walk(zone)) {
+      if (d.aligned) aligned.push(d.day)
+      if (d.lunarMonth === 'Fayember' && d.lunarDay === 0) {
+        fayembers.push(d.day)
+      }
+    }
+    // go from one to the next, from the day before the first day
+    const each = (next: (day: number) => number | undefined) => {
+      const found: string[] = []
+      let day = cal.firstDay - 1
+      for (let at = next(day); at !== undefined; at = next(day)) {
+        const g = cal.at(at)
+        found.push(g.iso)
+        day = g.day
+      }
+      return found
+    }
+    assert.deepEqual(
+      each(day => cal.nextAligned(day)),
+      aligned,
+    )
+    assert.deepEqual(
+      each(day => cal.nextFayember(day)),
+      fayembers,
+    )
+    assert.greaterThan(aligned.length, 0)
+    assert.greaterThan(fayembers.length, 40)
+    // a jump from a day of the event goes to the one after it
+    const first = dayFromIso(aligned[0]!)
+    assert.equal(cal.at(cal.nextAligned(first - 1)!).day, first)
+    const after = cal.nextAligned(first)
+    assert.notEqual(after && cal.at(after).day, first)
+  })
+
   test('lunar months of 29 or 30 days', () => {
     const lengths = new Set<number>()
     for (let day = cal.firstYearDay; day < cal.endDay; day += 7) {

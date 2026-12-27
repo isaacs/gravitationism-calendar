@@ -302,4 +302,31 @@ export class Gcal {
   at(ms: number): GDay {
     return this.describe(this.dayOf(ms))
   }
+
+  /**
+   * The start of the first Fayember that starts after a local day.
+   * There is none after the last one in the data.
+   */
+  nextFayember(day: number): number | undefined {
+    return this.months.find(
+      (m, i) => m.name === 'Fayember' && this.#monthDays[i]! > day,
+    )?.at
+  }
+
+  /**
+   * An instant in the first Aligned January after a local day (Z8).
+   * It is the later one of the new moon and the winter solstice.
+   * There is none after the last one in the data.
+   */
+  nextAligned(day: number): number | undefined {
+    for (const [i, m] of this.months.entries()) {
+      const start = this.#monthDays[i]!
+      if (m.name !== 'January' || start <= day) continue
+      const winter = this.seasons.find(
+        (s, j) => s.name === 'winter' && this.#seasonDays[j] === start,
+      )
+      if (winter) return Math.max(m.at, winter.at)
+    }
+    return undefined
+  }
 }

@@ -368,6 +368,15 @@ $('prev').addEventListener('click', () => go(t - DAY))
 $('next').addEventListener('click', () => go(t + DAY))
 $('now').addEventListener('click', goLive)
 $('play').addEventListener('click', () => setPlaying(!playing))
+// these do nothing after the last one in the data
+$('next-aligned').addEventListener('click', () => {
+  const at = cal.nextAligned(cal.dayOf(t))
+  if (at !== undefined) go(at)
+})
+$('next-fayember').addEventListener('click', () => {
+  const at = cal.nextFayember(cal.dayOf(t))
+  if (at !== undefined) go(at)
+})
 $('controls').addEventListener('submit', e => e.preventDefault())
 dateInput.addEventListener('change', () => {
   if (dateInput.value && dateInput.checkValidity())

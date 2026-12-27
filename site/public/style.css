@@ -425,6 +425,14 @@ h2 {
   font-weight: 400;
   text-wrap: balance;
 }
+/* Text that changes with the date keeps room for 2 lines, so that the
+   parts below it do not move. */
+h2,
+.season-card .fine,
+.moon-card .fine,
+#next-when {
+  min-height: 2.9em;
+}
 h2 span {
   white-space: nowrap;
 }
@@ -573,6 +581,10 @@ h2 span {
 }
 .controls button {
   cursor: pointer;
+}
+.controls .rare {
+  flex: 1 1 40%;
+  white-space: nowrap;
 }
 .controls button:hover,
 .controls button[aria-pressed='true'] {
