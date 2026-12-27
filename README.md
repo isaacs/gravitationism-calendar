@@ -49,11 +49,11 @@ they are sort of "extra". Normal time keeping is done with the
 number of the Gravitationism year (with G0 corresponding roughly
 to CE 2024), running from one winter solstice to the next. For
 example, the conventional ISO date 2026-03-13 would be written in
-its short form as `G2-2-38`, or long form `Friday, G2 Imbolc 38,
+its short form as `G2-02-38`, or long form `Friday, G2 Imbolc 38,
 Day 24 of Duember`.
 
 Note that season dates are zero-indexed, and the first day of the
-season is not given a number, so 2026-06-21 would be `G2-5-0` or
+season is not given a number, so 2026-06-21 would be `G2-05-00` or
 `Sunday, G2 Summer, Day 7 of Sexember`.
 
 The included `GravitationismDate` class is included that will do
@@ -82,7 +82,7 @@ GravitationismDate {
   lunarDate: 21,
   isoDate: 2024-06-27T19:00:00.000Z,
   fullString: 'Thursday, G0 Summer 7, Day 21 of Sexember',
-  shortString: 'G0-5-7'
+  shortString: 'G0-05-07'
 }
 */
 ```

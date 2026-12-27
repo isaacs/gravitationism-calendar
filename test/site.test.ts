@@ -165,7 +165,7 @@ describe('gcal', () => {
     assert.equal(isoFromDay(cal.firstDay), firstDay(zone))
     assert.equal(isoFromDay(cal.firstYearDay), firstYearDay(zone))
     assert.equal(isoFromDay(cal.endDay), endDay(zone))
-    assert.equal(cal.describe(cal.firstDay).short, 'G-54-2-0')
+    assert.equal(cal.describe(cal.firstDay).short, 'G-54-02-00')
     assert.equal(cal.describe(cal.endDay - 1).year, 76)
     assert.throws(
       () => cal.describe(cal.firstDay - 1),
@@ -475,7 +475,7 @@ describe('worker', () => {
     assert.deepEqual(body(r), {
       date: '2026-03-13',
       zone: 'America/Los_Angeles',
-      short: 'G2-2-38',
+      short: 'G2-02-38',
       long: 'Friday, G2 Imbolc 38, Day 24 of Duember',
       year: 2,
       season: 'imbolc',
@@ -512,7 +512,7 @@ describe('worker', () => {
       zone: 'Pacific/Tongatapu',
     })
     const pacific = await get('/api/date?tz=America/Los_Angeles')
-    assert.match(body(pacific), { date: '2026-06-20', short: 'G2-4-46' })
+    assert.match(body(pacific), { date: '2026-06-20', short: 'G2-04-46' })
   })
 
   test('with no zone, the zone of the request, or UTC', async () => {

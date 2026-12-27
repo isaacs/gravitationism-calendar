@@ -114,6 +114,8 @@ export const months: Month[] = []
 }
 
 /** the local day that contains an instant, as YYYY-MM-DD */
+const pad2 = (n: number) => String(n).padStart(2, '0')
+
 export const localDay = (at: number, zone: string): string =>
   Temporal.Instant.fromEpochMilliseconds(at)
     .toZonedDateTimeISO(zone)
@@ -249,7 +251,7 @@ export function* walk(
       lunarMonthStart: month.start,
       lunarDay,
       aligned,
-      short: `G${season.year}-${season.number}-${seasonDay}`,
+      short: `G${season.year}-${pad2(season.number)}-${pad2(seasonDay)}`,
       long: `${weekday}, G${season.year} ${seasonText}, ${monthText}`,
     }
   }

@@ -157,7 +157,7 @@ describe(`in ${zone}`, () => {
     const end = endDay(zone)
     assert.equal(
       new GravitationismDate(local(first, 0)).shortString,
-      'G-54-2-0',
+      'G-54-02-00',
     )
     assert.equal(
       new GravitationismDate(local(addDays(end, -1), 23, 59, 59, 999))
@@ -213,13 +213,13 @@ const pacificExamples = () => {
   describe('README examples', () => {
     test('T1, T2: 2026-03-13', () => {
       const g = new GravitationismDate(local('2026-03-13'))
-      assert.equal(g.shortString, 'G2-2-38')
+      assert.equal(g.shortString, 'G2-02-38')
       assert.equal(g.fullString, 'Friday, G2 Imbolc 38, Day 24 of Duember')
     })
 
     test('T3: 2026-06-21', () => {
       const g = new GravitationismDate(local('2026-06-21'))
-      assert.equal(g.shortString, 'G2-5-0')
+      assert.equal(g.shortString, 'G2-05-00')
       assert.equal(g.fullString, 'Sunday, G2 Summer, Day 7 of Sexember')
     })
 
@@ -244,7 +244,7 @@ const pacificExamples = () => {
           lunarDate: 21,
           isoDate: new Date('2024-06-27T19:00:00.000Z'),
           fullString: 'Thursday, G0 Summer 7, Day 21 of Sexember',
-          shortString: 'G0-5-7',
+          shortString: 'G0-05-07',
         },
       )
     })
@@ -253,55 +253,59 @@ const pacificExamples = () => {
   describe('text forms', () => {
     const cases: [day: string, short: string, long: string][] = [
       // T4: lunar day 0
-      ['2026-01-18', 'G2-1-28', 'Sunday, G2 Winter 28, Primember'],
+      ['2026-01-18', 'G2-01-28', 'Sunday, G2 Winter 28, Primember'],
       [
         '2026-01-19',
-        'G2-1-29',
+        'G2-01-29',
         'Monday, G2 Winter 29, Day 1 of Primember',
       ],
       // T3: season day 0
-      ['2025-12-21', 'G2-1-0', 'Sunday, G2 Winter, Day 2 of January'],
-      ['2025-12-19', 'G1-8-43', 'Friday, G1 Samhain 43, January'],
+      ['2025-12-21', 'G2-01-00', 'Sunday, G2 Winter, Day 2 of January'],
+      ['2025-12-19', 'G1-08-43', 'Friday, G1 Samhain 43, January'],
       // T1: a negative year
-      ['1995-12-21', 'G-29-8-44', 'Thursday, G-29 Samhain 44, January'],
-      ['1995-12-22', 'G-28-1-0', 'Friday, G-28 Winter, Day 1 of January'],
+      ['1995-12-21', 'G-29-08-44', 'Thursday, G-29 Samhain 44, January'],
+      [
+        '1995-12-22',
+        'G-28-01-00',
+        'Friday, G-28 Winter, Day 1 of January',
+      ],
       // Z9: the new moon is after the solstice, in the same day
       [
         '2014-12-20',
-        'G-10-8-43',
+        'G-10-08-43',
         'Saturday, G-10 Samhain 43, Day 28 of January',
       ],
-      ['2014-12-21', 'G-9-1-0', 'Sunday, G-9 Winter, Primember'],
+      ['2014-12-21', 'G-9-01-00', 'Sunday, G-9 Winter, Primember'],
       [
         '2033-12-20',
-        'G9-8-44',
+        'G9-08-44',
         'Tuesday, G9 Samhain 44, Day 29 of January',
       ],
-      ['2033-12-21', 'G10-1-0', 'Wednesday, G10 Winter, Primember'],
+      ['2033-12-21', 'G10-01-00', 'Wednesday, G10 Winter, Primember'],
       [
         '2033-12-22',
-        'G10-1-1',
+        'G10-01-01',
         'Thursday, G10 Winter 1, Day 1 of Primember',
       ],
-      ['2034-11-10', 'G10-8-3', 'Friday, G10 Samhain 3, Fayember'],
-      ['2034-12-10', 'G10-8-33', 'Sunday, G10 Samhain 33, January'],
+      ['2034-11-10', 'G10-08-03', 'Friday, G10 Samhain 3, Fayember'],
+      ['2034-12-10', 'G10-08-33', 'Sunday, G10 Samhain 33, January'],
       // Z8, T5: aligned
       [
         '2052-12-19',
-        'G28-8-43',
+        'G28-08-43',
         'Thursday, G28 Samhain 43, Day 28 of Fayember',
       ],
-      ['2052-12-20', 'G29-1-0', 'Friday, G29 Winter, Aligned January'],
+      ['2052-12-20', 'G29-01-00', 'Friday, G29 Winter, Aligned January'],
       [
         '2052-12-21',
-        'G29-1-1',
+        'G29-01-01',
         'Saturday, G29 Winter 1, Day 1 of January',
       ],
-      ['2071-12-21', 'G48-1-0', 'Monday, G48 Winter, Aligned January'],
+      ['2071-12-21', 'G48-01-00', 'Monday, G48 Winter, Aligned January'],
       // R1: the last day
       [
         '2100-12-20',
-        'G76-8-43',
+        'G76-08-43',
         'Monday, G76 Samhain 43, Day 19 of January',
       ],
     ]

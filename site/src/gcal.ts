@@ -181,6 +181,8 @@ const findLast = (list: number[], n: number) => {
   return lo
 }
 
+const pad2 = (n: number) => String(n).padStart(2, '0')
+
 export const capitalize = (s: string) =>
   s.charAt(0).toUpperCase() + s.slice(1)
 
@@ -291,7 +293,7 @@ export class Gcal {
       lunarDay,
       monthLength: this.#monthDays[m + 1]! - this.#monthDays[m]!,
       aligned,
-      short: `G${season.year}-${season.number}-${seasonDay}`,
+      short: `G${season.year}-${pad2(season.number)}-${pad2(seasonDay)}`,
       long: `${weekday}, G${season.year} ${seasonText}, ${monthText}`,
     }
   }

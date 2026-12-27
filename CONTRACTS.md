@@ -164,7 +164,9 @@ Examples for Z8 and Z9:
 ## Text Forms
 
 - **T1** The short form is `G<year>-<season number>-<season day>`.
-  Example: `G2-2-38`. A negative year has a minus sign: `G-9-1-0`.
+  The season number and the season day each have 2 digits, with a
+  zero in front if necessary. The year has no added zero.
+  Example: `G2-02-38`. A negative year has a minus sign: `G-9-01-00`.
 - **T2** The long form is `<weekday>, G<year> <Season>[ <season
   day>], [Day <lunar day> of ]<Month>`. Example: `Friday, G2
   Imbolc 38, Day 24 of Duember`.

@@ -49,6 +49,8 @@ const days = [
   'Saturday',
 ]
 
+const pad2 = (n: number) => String(n).padStart(2, '0')
+
 const capitalize = (s: string) =>
   `${s.charAt(0).toUpperCase()}${s.slice(1)}`
 
@@ -91,7 +93,7 @@ export class GravitationismDate {
     this.seasonDate = daysBetween(locday(season.date), ld)
     this.lunarMonth = month
     this.lunarDate = daysBetween(locday(month.start), ld)
-    this.shortString = `G${this.year}-${seasonNumber[this.season.name]}-${this.seasonDate}`
+    this.shortString = `G${this.year}-${pad2(seasonNumber[this.season.name])}-${pad2(this.seasonDate)}`
     const monthStr =
       this.lunarMonth.name === 'January' &&
       this.lunarDate === 0 &&
