@@ -43,22 +43,32 @@
     }
   },
   "scripts": {
-    "typedoc": "typedoc",
-    "prepare": "tshy && mkdir -p dist/data && cp data/* dist/data",
-    "postversion": "npm publish",
-    "prepublish": "npm run prepare",
-    "preversion": "npm run prepare",
-    "prepublishOnly": "git push origin --follow-tags",
-    "format": "prettier --write .",
-    "parse-solar": "npm run prepare --silent && node dist/esm/parse-solar.js",
-    "parse-lunar": "npm run prepare --silent && node dist/esmparse-lunar.js",
-    "solar-ics": "npm run prepare --silent && node dist/esmgen-ics.js",
-    "lunar-ics": "npm run prepare --silent && node dist/esmgen-ics.js months",
-    "gdate": "npm run prepare --silent && node dist/esm/current-gdate.js"
+    "build": "tshy",
+    "format": "oxfmt",
+    "gdate": "npm run build --silent && node dist/esm/current-gdate.js",
+    "lint": "oxlint --fix src test",
+    "lunar-ics": "npm run build --silent && node dist/esmgen-ics.js months",
+    "parse-lunar": "npm run build --silent && node dist/esmparse-lunar.js",
+    "parse-solar": "npm run build --silent && node dist/esm/parse-solar.js",
+    "postbuild": "mkdir -p dist/data && cp data/* dist/data",
+    "postlint": "npm run format",
+    "postsnap": "npm run lint",
+    "posttest": "npm run lint",
+    "postversion": "git push origin --follow-tags",
+    "prepare": "npm run build",
+    "prepublish": "npm run build",
+    "preversion": "npm run build",
+    "snap": "ubq --update",
+    "solar-ics": "npm run build --silent && node dist/esmgen-ics.js",
+    "test": "ubq",
+    "typedoc": "typedoc"
   },
   "repository": {
     "type": "git",
     "url": "git+ssh://git@github.com/isaacs/gravitationism-calendar.git"
   },
-  "module": "./dist/esm/index.js"
+  "module": "./dist/esm/index.js",
+  "engines": {
+    "node": ">=26"
+  }
 }
