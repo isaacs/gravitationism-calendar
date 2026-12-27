@@ -1,4 +1,4 @@
-import { isSeasonName, type SeasonName } from './season.js'
+import { isSeasonName, type SeasonName } from './season.ts'
 
 export type SolarEventName = SeasonName | 'perihelion' | 'aphelion'
 

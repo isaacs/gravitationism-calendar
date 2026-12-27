@@ -1,9 +1,9 @@
 // get the gravitationism calendar data for any iso date
 
-import { type LunarMonth } from './months.js'
-import { seasonNumber, type SolarSeason } from './season.js'
-import { getSeasons } from './season.js'
-import { getMonths } from './months.js'
+import { type LunarMonth } from './months.ts'
+import { seasonNumber, type SolarSeason } from './season.ts'
+import { getSeasons } from './season.ts'
+import { getMonths } from './months.ts'
 
 const locday = (d: Date) =>
   new Date(`${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`)

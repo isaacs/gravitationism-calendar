@@ -87,6 +87,43 @@ GravitationismDate {
 */
 ```
 
+## Temporal
+
+`Temporal` does not accept custom calendar objects, so the
+`GravitationismCalendar` class converts between ISO 8601
+`Temporal.PlainDate` objects and the fields of the Gravitationism
+calendar. It needs a JavaScript runtime that has `Temporal`.
+
+The year is the Gravitationism year. The months are the 8
+seasons, numbered from 1 (winter). The day is the day within the
+season, counted from 0.
+
+A season starts on the local day that contains the solar event,
+so the calendar takes a time zone. The default is the time zone
+of the system.
+
+```ts
+import { GravitationismCalendar } from 'gravitationism-calendar'
+
+const cal = new GravitationismCalendar('America/Los_Angeles')
+const date = Temporal.PlainDate.from('2026-03-13')
+
+cal.year(date) // 2
+cal.month(date) // 2
+cal.monthCode(date) // 'M02'
+cal.season(date) // 'imbolc'
+cal.day(date) // 38
+cal.lunarMonth(date) // 'Duember'
+cal.lunarDay(date) // 24
+
+// G2 Summer, as an ISO date
+cal.dateFromFields({ year: 2, month: 5, day: 0 }) // 2026-06-21
+
+// years and months are Gravitationism years and seasons
+cal.dateAdd(date, { months: 1 }) // 2026-04-27, G2 Spring 38
+cal.dateUntil(date, '2028-01-01', { largestUnit: 'year' }) // P1Y6M17D
+```
+
 ## ICS feeds
 
 The ICS feeds are generated for use in the US/Pacific time zone.

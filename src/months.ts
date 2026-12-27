@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'fs'
-import { getSeasons } from './season.js'
-import { dataFile } from './folders.js'
+import { getSeasons } from './season.ts'
+import { dataFile } from './folders.ts'
 
 export const lunarMonthNames = [
   'January',
