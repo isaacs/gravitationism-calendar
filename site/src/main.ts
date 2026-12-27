@@ -157,7 +157,7 @@ const showPanel = (d: GDay) => {
     `${(100 * (t - d.season.at)) / (d.season.end - d.season.at)}%`
   $('season-sun').textContent =
     `${eventNames[d.season.name]}: ${when(d.season.at)}. ` +
-    `Sun at λ ≈ ${solarLongitude(d.season, t).toFixed(1)}°`
+    `Sun at λ ≈ ${solarLongitude(d.season, t).toFixed(3)}τ`
 
   const part = lunarPart(cal, t)
   $('moon-lit').setAttribute('d', moonPath(part))

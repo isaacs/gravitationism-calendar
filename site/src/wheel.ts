@@ -90,13 +90,13 @@ const textArc = (from: number, to: number, r: number) =>
 
 /**
  * The ecliptic longitude of the Sun at an instant of a season, in
- * degrees. Each season is 45 degrees. The value between two solar
- * events is an estimate.
+ * turns. One turn is τ radians, and τ is 2π. Each season is 1/8 of a
+ * turn. The value between two solar events is an estimate.
  */
 export const solarLongitude = (season: Season, ms: number = season.at) =>
-  (270 +
-    45 * (season.number + (ms - season.at) / (season.end - season.at))) %
-  360
+  (0.75 +
+    (season.number + (ms - season.at) / (season.end - season.at)) / 8) %
+  1
 
 // The direction of one point of each icon as it is in icons.ts, in
 // degrees clockwise from up.
@@ -156,7 +156,7 @@ export const yearSvg = (cal: Gcal, index: number): string => {
         `<g class="star"><g transform="rotate(${iconAngle(s.name, from)})">` +
         `<path transform="translate(-40 -40) scale(0.8)" d="${icons[s.name]}"/>` +
         `</g></g><g class="upright">` +
-        `<text class="lambda" y="56">λ☉ ${solarLongitude(s)}°</text>` +
+        `<text class="lambda" y="56">λ☉ ${solarLongitude(s)}τ</text>` +
         `</g></g>`,
       `</g>`,
     )

@@ -82,6 +82,7 @@ GravitationismDate {
   },
   lunarDate: 21,
   isoDate: 2024-06-27T19:00:00.000Z,
+  solarLongitude: 1.6861333858235334,
   fullString: 'Thursday, G0 Summer 7, Day 21 of Sexember',
   shortString: 'G0-04-07'
 }

@@ -322,16 +322,16 @@ describe('wheel', () => {
     )
   })
 
-  test('the Sun moves 45 degrees in each season', () => {
+  test('the Sun moves 1/8 of a turn in each season', () => {
     const seasons = cal.seasons.filter(s => s.year === 2)
     assert.deepEqual(
       seasons.map(s => solarLongitude(s)),
-      [270, 315, 0, 45, 90, 135, 180, 225],
+      [0.75, 0.875, 0, 0.125, 0.25, 0.375, 0.5, 0.625],
     )
     const spring = seasons[2]!
     assert.equal(
       solarLongitude(spring, (spring.at + spring.end) / 2),
-      22.5,
+      0.0625,
     )
   })
 

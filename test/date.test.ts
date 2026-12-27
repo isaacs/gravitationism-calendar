@@ -4,7 +4,14 @@
 
 import { assert, describe, fakeClock, markSource, test } from 'ubqtest'
 import { getMonths, getSeasons, GravitationismDate } from '../src/index.ts'
-import { addDays, describeDay, endDay, firstDay, walk } from './oracle.ts'
+import {
+  addDays,
+  describeDay,
+  endDay,
+  firstDay,
+  seasons,
+  walk,
+} from './oracle.ts'
 
 markSource('data')
 
@@ -209,6 +216,57 @@ describe(`in ${zone}`, () => {
   )
 })
 
+describe('GD5: the longitude of the Sun', () => {
+  const TAU = 2 * Math.PI
+  const close = (got: number, want: number) =>
+    assert.lessThan(Math.abs(got - want), 1e-9, `${got} is not ${want}`)
+
+  test('at each solar event, it is a multiple of π/4', () => {
+    // the oracle also has seasons from before the range of the class
+    const first = getSeasons()[0]!.date.getTime()
+    for (const s of seasons.filter(s => s.at >= first)) {
+      const g = new GravitationismDate(s.at)
+      close(g.solarLongitude, (((6 + s.number) % 8) * TAU) / 8)
+    }
+  })
+
+  test('it is from 0 up to 2π, and it grows in a season', () => {
+    const spring = seasons.find(s => s.year === 2 && s.name === 'spring')!
+    const winter = seasons.find(s => s.year === 3 && s.name === 'winter')!
+    close(new GravitationismDate(spring.at).solarLongitude, 0)
+    close(new GravitationismDate(winter.at).solarLongitude, 0.75 * TAU)
+    close(
+      new GravitationismDate((spring.at + spring.end) / 2).solarLongitude,
+      TAU / 16,
+    )
+    // one minute before the spring equinox: almost a full turn
+    const before = new GravitationismDate(spring.at - 60_000)
+      .solarLongitude
+    assert.lessThan(before, TAU)
+    assert.greaterThan(before, TAU - 0.001)
+    // the last season of the data ends at the last winter solstice
+    const final = seasons.at(-1)!
+    close(
+      new GravitationismDate((final.at + final.end) / 2).solarLongitude,
+      (5.5 * TAU) / 8,
+    )
+  })
+
+  test('before the solar event on season day 0, it is less', () => {
+    // Z2: the local day of the event is day 0 from its first instant
+    const winter = seasons.find(s => s.year === 3 && s.name === 'winter')!
+    const day = describeDay(
+      new GravitationismDate(winter.at).isoDate.toLocaleDateString('sv'),
+      zone,
+    )
+    assert.equal(day.seasonDay, 0)
+    const g = new GravitationismDate(local(day.day, 0))
+    assert.equal(g.season.name, 'winter')
+    assert.lessThanOrEqual(g.solarLongitude, 0.75 * TAU + 1e-9)
+    assert.greaterThan(g.solarLongitude, 0.74 * TAU)
+  })
+})
+
 const pacificExamples = () => {
   describe('README examples', () => {
     test('T1, T2: 2026-03-13', () => {
@@ -243,6 +301,7 @@ const pacificExamples = () => {
           },
           lunarDate: 21,
           isoDate: new Date('2024-06-27T19:00:00.000Z'),
+          solarLongitude: 1.6861333858235334,
           fullString: 'Thursday, G0 Summer 7, Day 21 of Sexember',
           shortString: 'G0-04-07',
         },

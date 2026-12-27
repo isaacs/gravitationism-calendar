@@ -198,6 +198,15 @@ Examples for Z8 and Z9:
   `lunarDate` obey Z1 through Z6, for the local day of `isoDate`.
 - **GD3** `shortString` obeys T1. `fullString` and `toString()`
   obey T2 through T5.
+- **GD5** `solarLongitude` is the ecliptic longitude of the Sun at
+  `isoDate`, in radians, from 0 up to 2π. At the solar event of
+  season number `n` (S2) it is the turn `0.75 + n / 8`, less whole
+  turns, times 2π. Thus it is 0 at the spring equinox and 3π/2 at
+  the winter solstice. At other instants it is an estimate: the
+  part of the season that is done, times π/4, added to the value at
+  the solar event of the season of the local day. On season day 0,
+  an instant before the solar event has a value that is less than
+  the value at the event.
 - **GD4** A date that is not valid, or that is not in the range
   R1, throws a `RangeError`.
 

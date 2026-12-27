@@ -29,15 +29,20 @@ const findLast = <T>(d: Date, list: T[], start: (item: T) => Date) => {
   return list[lo]
 }
 
+// The last winter solstice of the data. It is the end of the last
+// season.
+let last: Date | undefined
+const lastWinter = () =>
+  (last ??= loadSolarEvents()
+    .filter(e => e.name === 'winter')
+    .at(-1)!.date)
+
 // The local day of the last winter solstice of the data. The data
 // has no season for this day or for the days after it.
 let end: Date | undefined
-const endDay = () =>
-  (end ??= locday(
-    loadSolarEvents()
-      .filter(e => e.name === 'winter')
-      .at(-1)!.date,
-  ))
+const endDay = () => (end ??= locday(lastWinter()))
+
+const TAU = 2 * Math.PI
 
 const days = [
   'Sunday',
@@ -64,6 +69,12 @@ export class GravitationismDate {
   lunarMonth: LunarMonth
   lunarDate: number
   isoDate: Date
+  /**
+   * The ecliptic longitude of the Sun at `isoDate`, in radians, from
+   * 0 up to 2π. It is 0 at the spring equinox, and each season adds
+   * π/4. The value between two solar events is an estimate.
+   */
+  solarLongitude: number
   fullString: string
   shortString: string
 
@@ -93,6 +104,15 @@ export class GravitationismDate {
     this.seasonDate = daysBetween(locday(season.date), ld)
     this.lunarMonth = month
     this.lunarDate = daysBetween(locday(month.start), ld)
+    const seasons = getSeasons()
+    const from = season.date.getTime()
+    const to = (
+      seasons[seasons.indexOf(season) + 1]?.date ?? lastWinter()
+    ).getTime()
+    const turns =
+      0.75 +
+      (seasonNumber[season.name] + (dd.getTime() - from) / (to - from)) / 8
+    this.solarLongitude = (((turns % 1) + 1) % 1) * TAU
     this.shortString = `G${this.year}-${pad2(seasonNumber[this.season.name])}-${pad2(this.seasonDate)}`
     const monthStr =
       this.lunarMonth.name === 'January' &&
