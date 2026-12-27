@@ -19,6 +19,7 @@ import {
   iconAngle,
   lunarPart,
   lunarSvg,
+  monthLook,
   moonPath,
   phaseName,
   point,
@@ -416,6 +417,40 @@ describe('wheel', () => {
     assert.contains(svg, 'opacity="1"')
     assert.match(svg, /opacity="0\.[1-4]\d?"/)
     assert.notContains(svg, 'NaN')
+  })
+
+  test('each lunar month name has one look', () => {
+    assert.deepEqual(
+      monthNames.map(name => monthLook(name)),
+      [
+        'january',
+        // Primember through Elfember
+        'dark',
+        'light',
+        'dark',
+        'light',
+        'dark',
+        'light',
+        'dark',
+        'light',
+        'dark',
+        'light',
+        'dark',
+        'fayember',
+      ],
+    )
+    // the look does not change as the wheel turns
+    for (const t of ['2026-12-27T00:00Z', '2027-02-10T00:00Z']) {
+      const svg = lunarSvg(cal, at(t))
+      assert.match(
+        svg,
+        /<g class="month dark" opacity="[\d.]+"><path class="month-arc" d="[^"]+"\/><path id="month-\d+" fill="none" d="[^"]+"\/><text class="month-name"><textPath href="#month-\d+" startOffset="50%">Primember</,
+      )
+      assert.match(
+        svg,
+        /<g class="month light" opacity="[\d.]+"><path class="month-arc" d="[^"]+"\/><path id="month-\d+" fill="none" d="[^"]+"\/><text class="month-name"><textPath href="#month-\d+" startOffset="50%">Duember</,
+      )
+    }
   })
 
   test('January and Fayember have their own look', () => {

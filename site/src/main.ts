@@ -95,9 +95,6 @@ $('seasons').innerHTML = seasonNames
   .join('')
 
 const dateInput = $<HTMLInputElement>('date')
-const iso = (ms: number) => cal.at(ms).iso
-dateInput.min = iso(first)
-dateInput.max = iso(last)
 
 // ---- the state ----
 
@@ -378,9 +375,26 @@ $('next-fayember').addEventListener('click', () => {
   if (at !== undefined) go(at)
 })
 $('controls').addEventListener('submit', e => e.preventDefault())
+// The field is text, so that the date is in ISO form in each locale.
+dateInput.addEventListener('input', () => dateInput.setCustomValidity(''))
 dateInput.addEventListener('change', () => {
-  if (dateInput.value && dateInput.checkValidity())
-    goToDay(dateInput.value)
+  const text = dateInput.value.trim()
+  let problem = ''
+  try {
+    const day = dayFromIso(text)
+    if (day < cal.dayOf(first) || day > cal.dayOf(last)) {
+      problem = `Use a date from ${cal.at(first).iso} to ${cal.at(last).iso}`
+    }
+  } catch {
+    problem = 'Use the form YYYY-MM-DD'
+  }
+  dateInput.setCustomValidity(problem)
+  if (problem) dateInput.reportValidity()
+  else {
+    // show the date again if the wheel is on this day now
+    dateInput.blur()
+    goToDay(text)
+  }
 })
 
 addEventListener('keydown', e => {

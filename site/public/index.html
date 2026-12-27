@@ -143,7 +143,15 @@
             title="One day back (left arrow)">
             ◀
           </button>
-          <input type="date" id="date" aria-label="ISO date" required />
+          <input
+            type="text"
+            id="date"
+            aria-label="ISO date"
+            placeholder="YYYY-MM-DD"
+            inputmode="numeric"
+            autocomplete="off"
+            spellcheck="false"
+            maxlength="10" />
           <button
             type="button"
             id="next"

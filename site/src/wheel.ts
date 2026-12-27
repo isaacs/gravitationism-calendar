@@ -9,6 +9,8 @@ import {
   capitalize,
   DAY,
   type Gcal,
+  type MonthName,
+  monthNames,
   type Season,
   type SeasonName,
 } from './gcal.ts'
@@ -172,6 +174,18 @@ export const yearSvg = (cal: Gcal, index: number): string => {
   return out.join('')
 }
 
+/**
+ * The look of a lunar month in the ring. It is the same for each
+ * month of a name: January and Fayember have their own look, and the
+ * months between them are dark, then light, from Primember.
+ */
+export const monthLook = (name: MonthName): string =>
+  name === 'January' || name === 'Fayember'
+    ? name.toLowerCase()
+    : monthNames.indexOf(name) % 2
+      ? 'dark'
+      : 'light'
+
 /** how much of a lunar month is done at an instant, 0 through 1 */
 export const lunarPart = (cal: Gcal, ms: number): number => {
   const m = cal.months.filter(m => m.at <= ms).at(-1) ?? cal.months[0]!
@@ -200,8 +214,7 @@ export const lunarSvg = (cal: Gcal, ms: number): string => {
     const id = `month-${i}`
     const mid = turns(cal, (m.at + m.end) / 2)
     out.push(
-      `<g class="month${m.name === 'January' ? ' january' : ''}` +
-        `${m.name === 'Fayember' ? ' fayember' : ''}" opacity="${opacity}">`,
+      `<g class="month ${monthLook(m.name)}" opacity="${opacity}">`,
       `<path class="month-arc" d="${sector(from, to, R.moonIn, R.moonOut)}"/>`,
     )
     if (whole) {

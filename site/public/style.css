@@ -332,7 +332,7 @@ main {
   stroke: #d9deea66;
   stroke-width: 1;
 }
-.month:nth-child(even) .month-arc {
+.month.light .month-arc {
   fill: #c9d1e638;
 }
 .month.january .month-arc {
@@ -340,8 +340,8 @@ main {
   stroke: var(--gold);
 }
 .month.fayember .month-arc {
-  fill: #ff7ad94d;
-  stroke: #ffb3ec;
+  fill: #5b2a8499;
+  stroke: #b98ae0;
 }
 .month-name {
   fill: var(--silver);
