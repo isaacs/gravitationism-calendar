@@ -8,5 +8,6 @@
     "rewriteRelativeImportExtensions": false,
     "rootDir": ".."
   },
-  "include": ["src"]
+  "include": ["src"],
+  "exclude": []
 }
