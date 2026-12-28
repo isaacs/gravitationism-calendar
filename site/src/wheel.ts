@@ -153,7 +153,7 @@ const dayStart = (cal: Gcal, day: number) => {
 
 /**
  * The parts of the wheel that are the same for all of a year: the
- * seasons, the days, the icons, the perihelion, and the aphelion.
+ * seasons, the icons, the perihelion, and the aphelion.
  */
 export const yearSvg = (cal: Gcal, index: number): string => {
   const y = cal.years[index]!
@@ -171,16 +171,6 @@ export const yearSvg = (cal: Gcal, index: number): string => {
       `<text class="season-name"><textPath href="#${id}" startOffset="50%">` +
         `${capitalize(s.name)}</textPath></text>`,
     )
-    // One mark at the start of each local day, and a longer mark at
-    // the start of each Monday.
-    for (let day = cal.dayOf(s.at) + 1; day <= cal.dayOf(s.end); day++) {
-      const ms = dayStart(cal, day)
-      const week = new Date(day * DAY).getUTCDay() === 1
-      out.push(
-        `<path class="tick${week ? ' week' : ''}" d="M` +
-          `${xy(part(ms), R.wedge + 3)}L${xy(part(ms), week ? R.tick : R.tick - 9)}"/>`,
-      )
-    }
     out.push(
       `<line class="spoke" ${at('x1', 'y1', from, R.moonOut + 2)} ` +
         `${at('x2', 'y2', from, R.icon - 40)}/>`,
@@ -221,6 +211,36 @@ export const monthLook = (name: MonthName): string =>
 export const lunarPart = (cal: Gcal, ms: number): number => {
   const m = cal.months.filter(m => m.at <= ms).at(-1) ?? cal.months[0]!
   return Math.min(1, Math.max(0, (ms - m.at) / (m.end - m.at)))
+}
+
+/**
+ * The marks of the days, for the half year before an instant and the
+ * half year after it. There is one mark at the start of each local
+ * day, and a longer mark at the start of each Monday. A mark is faint
+ * near the side of the wheel opposite to the instant.
+ */
+export const daysSvg = (cal: Gcal, ms: number): string => {
+  const now = turns(cal, ms)
+  const first = cal.years[0]!.at
+  const last = cal.years[cal.years.length - 1]!.end
+  const today = cal.dayOf(ms)
+  const out: string[] = []
+  // a half year is less than 184 days
+  for (let day = today - 184; day <= today + 184; day++) {
+    const at = dayStart(cal, day)
+    if (at < first || at >= last) continue
+    const turn = turns(cal, at)
+    const far = Math.abs(turn - now)
+    if (far >= 0.5) continue
+    const week = new Date(day * DAY).getUTCDay() === 1
+    // 1 for most of the wheel, and less in the last 1/10 of a turn
+    const fade = n(Math.min(1, (0.5 - far) * 10))
+    out.push(
+      `<path class="tick${week ? ' week' : ''}" stroke-opacity="${fade}" ` +
+        `d="M${xy(turn, R.wedge + 3)}L${xy(turn, week ? R.tick : R.tick - 9)}"/>`,
+    )
+  }
+  return out.join('')
 }
 
 /**

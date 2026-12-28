@@ -16,6 +16,7 @@ import {
 } from '../site/src/gcal.ts'
 import { icons } from '../site/src/icons.ts'
 import {
+  daysSvg,
   iconAngle,
   lunarPart,
   lunarSvg,
@@ -334,6 +335,69 @@ describe('wheel', () => {
     )
   })
 
+  test('the day marks are for a half year to each side', () => {
+    const marks = (ms: number) => [
+      ...daysSvg(cal, ms).matchAll(/<path class="tick( week)?"[^>]*>/g),
+    ]
+    const winter = cal.years[g2]!.at
+    const all = marks(winter + 100 * DAY)
+    // one mark at each local midnight
+    assert(all.length >= 364 && all.length <= 366, `marks: ${all.length}`)
+    // a longer mark at the start of each Monday
+    const weeks = all.filter(m => m[1]).length
+    assert(weeks === 52 || weeks === 53, `Mondays: ${weeks}`)
+    // a mark is faint only near the opposite side of the wheel
+    const fades = all.map(m =>
+      Number(m[0].match(/stroke-opacity="([^"]+)"/)![1]),
+    )
+    assert(fades[0]! < 0.1, `first: ${fades[0]}`)
+    assert(fades.at(-1)! < 0.1, `last: ${fades.at(-1)}`)
+    assert.equal(fades[180], 1)
+    // 1/10 of a turn at each side of that point, about 73 days
+    const faint = fades.filter(f => f < 1).length
+    assert(faint >= 72 && faint <= 74, `faint marks: ${faint}`)
+    // the first Monday mark after an instant is at most 7 days from it
+    const day = cal.dayOf(winter)
+    const weekday = new Date(day * DAY).getUTCDay()
+    const toMonday =
+      ((8 - weekday) % 7 || 7) / (cal.dayOf(cal.years[g2]!.end) - day)
+    const later = [
+      ...daysSvg(cal, winter).matchAll(
+        /"tick week"[^>]* d="M(\S+) (\S+)L/g,
+      ),
+    ]
+      .map(m => Math.atan2(-Number(m[1]), -Number(m[2])) / (2 * Math.PI))
+      .filter(a => a > 0)
+    assert(
+      Math.abs(Math.min(...later) - toMonday) < 0.003,
+      `the first Monday is at ${Math.min(...later)}, not ${toMonday}`,
+    )
+  })
+
+  test('the day marks do not move at the winter solstice', () => {
+    const paths = (ms: number) =>
+      new Set(
+        [...daysSvg(cal, ms).matchAll(/ d="([^"]+)"/g)].map(m => m[1]),
+      )
+    const winter = cal.years[g2]!.at
+    const before = paths(winter - 1000)
+    const after = paths(winter + 1000)
+    const same = [...before].filter(d => after.has(d)).length
+    assert(same >= 363, `marks at the same place: ${same}`)
+  })
+
+  test('there are no day marks outside the data', () => {
+    const count = (ms: number) =>
+      daysSvg(cal, ms).match(/class="tick/g)?.length ?? 0
+    const first = cal.years[0]!.at
+    const last = cal.years.at(-1)!.end - 1
+    assert(
+      count(first) > 180 && count(first) < 185,
+      `first: ${count(first)}`,
+    )
+    assert(count(last) > 180 && count(last) < 185, `last: ${count(last)}`)
+  })
+
   test('the Sun moves 1/8 of a turn in each season', () => {
     const seasons = cal.seasons.filter(s => s.year === 2)
     assert.deepEqual(
@@ -398,19 +462,6 @@ describe('wheel', () => {
       )
     }
     assert.equal(svg.match(/class="wedge"/g)?.length, 8)
-    // one mark at each local midnight of the year
-    const year = cal.years[g2]!
-    const firstDay = cal.dayOf(year.at)
-    const days = cal.dayOf(year.end) - firstDay
-    assert.equal(svg.match(/class="tick( week)?"/g)?.length, days)
-    assert(days === 365 || days === 366, `days in the year: ${days}`)
-    // a longer mark at the start of each Monday
-    let mondays = 0
-    for (let d = firstDay + 1; d <= firstDay + days; d++) {
-      if (new Date(d * DAY).getUTCDay() === 1) mondays++
-    }
-    assert.equal(svg.match(/class="tick week"/g)?.length, mondays)
-    assert(mondays === 52 || mondays === 53, `Mondays: ${mondays}`)
     // winter starts at the top, and its icon is there
     assert.contains(
       svg,

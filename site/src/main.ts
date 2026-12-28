@@ -15,6 +15,7 @@ import {
 import { icons } from './icons.ts'
 import { dayLength, skySvg } from './sky.ts'
 import {
+  daysSvg,
   lunarPart,
   lunarSvg,
   moonPath,
@@ -221,10 +222,12 @@ const render = () => {
     $('year').innerHTML = yearSvg(cal, index)
     upright = [...$('year').querySelectorAll('.upright')]
   }
-  // the lunar ring changes a little with each hour that goes by
+  // the lunar ring and the day marks change a little with each hour
+  // that goes by
   if (!(Math.abs(t - shownLunar) < DAY / 8)) {
     shownLunar = t
     $('lunar').innerHTML = lunarSvg(cal, t)
+    $('days').innerHTML = daysSvg(cal, t)
   }
   // the length of the day changes a little with each day that goes by
   if (!(Math.abs(t - shownSky) < DAY / 4)) {
