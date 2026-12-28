@@ -160,9 +160,12 @@ const showPanel = (d: GDay) => {
     `Day ${d.seasonDay}. This season has ${days(d.seasonLength)}`
   $('season-bar').style.width =
     `${(100 * (t - d.season.at)) / (d.season.end - d.season.at)}%`
+  // a value that rounds to a full turn is 0
+  const lambda =
+    (Math.round(solarLongitude(d.season, t) * 1000) % 1000) / 1000
   $('season-sun').textContent =
     `${eventNames[d.season.name]} at ${time(d.season.at)}. ` +
-    `Sun at λ ≈ ${solarLongitude(d.season, t).toFixed(3)}τ. ` +
+    `Sun at λ ≈ ${lambda.toFixed(3)}τ. ` +
     `Day length ${dayLength(t)}`
 
   const part = lunarPart(cal, t)
