@@ -1,0 +1,40 @@
+# Deploy the web site to Cloudflare Workers. This runs only when
+# someone starts it:
+#
+#     gh workflow run deploy-site.yml
+#
+# It needs the repository secrets CLOUDFLARE_API_TOKEN and
+# CLOUDFLARE_ACCOUNT_ID.
+
+name: Deploy site
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deploy at a time. A new run waits for the run before it.
+concurrency:
+  group: deploy-site
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26.x
+
+      - run: npm install
+
+      # wrangler runs the build command of wrangler.jsonc first.
+      # `npm run site:deploy` is not used here, because it pushes
+      # to git before it deploys.
+      - name: Deploy
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
