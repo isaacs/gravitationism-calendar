@@ -602,20 +602,12 @@ footer a {
   color: var(--gold);
 }
 
-/* a narrow screen: the outer ring goes past the two sides */
+/* a narrow screen */
 @media (max-width: 600px) {
   .eyebrow {
     font-size: 0.68rem;
     letter-spacing: 0.24em;
     white-space: nowrap;
-  }
-  #wheel {
-    width: 110%;
-    max-width: none;
-    margin: 0 -5%;
-  }
-  .stage {
-    overflow: hidden;
   }
   .card {
     padding: 0.7rem 0.8rem;
