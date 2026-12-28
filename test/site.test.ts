@@ -26,6 +26,7 @@ import {
   R,
   sector,
   solarLongitude,
+  sunSize,
   timeAt,
   turns,
   yearSvg,
@@ -334,6 +335,25 @@ describe('wheel', () => {
       solarLongitude(spring, (spring.at + spring.end) / 2),
       0.0625,
     )
+  })
+
+  test('the Sun is full size at perihelion, 0.8 at aphelion', () => {
+    const i = cal.apsides.findIndex(a => a.name === 'perihelion')
+    const peri = cal.apsides[i]!
+    const ap = cal.apsides[i + 1]!
+    assert.equal(ap.name, 'aphelion')
+    assert.equal(sunSize(cal, peri.at), 1)
+    assert.equal(sunSize(cal, ap.at), 0.8)
+    const mid = sunSize(cal, (peri.at + ap.at) / 2)
+    assert(Math.abs(mid - 0.9) < 1e-9, `size at the middle: ${mid}`)
+    // nearer to the perihelion, the Sun is larger
+    assert(sunSize(cal, peri.at + (ap.at - peri.at) / 4) > 0.9)
+    // outside the data, the size is that of the nearest apsis
+    const first = cal.apsides[0]!
+    const last = cal.apsides.at(-1)!
+    const size = { perihelion: 1, aphelion: 0.8 }
+    assert.equal(sunSize(cal, first.at - DAY), size[first.name])
+    assert.equal(sunSize(cal, last.at + DAY), size[last.name])
   })
 
   test('one point of each icon is in the direction of the center', () => {

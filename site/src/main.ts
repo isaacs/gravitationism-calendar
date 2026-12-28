@@ -20,6 +20,7 @@ import {
   phaseName,
   point,
   solarLongitude,
+  sunSize,
   timeAt,
   turns,
   yearSvg,
@@ -216,6 +217,10 @@ const render = () => {
   $('spin').setAttribute('transform', `rotate(${degrees})`)
   for (const el of upright)
     el.setAttribute('transform', `rotate(${-degrees})`)
+  $('sun-body').setAttribute(
+    'transform',
+    `scale(${sunSize(cal, t).toFixed(3)})`,
+  )
   const d = cal.at(t)
   for (const g of $('year').children) {
     g.classList.toggle(

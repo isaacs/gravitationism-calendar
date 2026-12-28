@@ -6,6 +6,7 @@
 // from the north. Turn 0 is at the top.
 
 import {
+  type Apsis,
   capitalize,
   DAY,
   type Gcal,
@@ -99,6 +100,23 @@ export const solarLongitude = (season: Season, ms: number = season.at) =>
   (0.75 +
     (season.number + (ms - season.at) / (season.end - season.at)) / 8) %
   1
+
+const apsisSize = (a: Apsis) => (a.name === 'perihelion' ? 1 : 0.8)
+
+/**
+ * The size of the Sun at an instant, as a part of its full size. It
+ * is 1 at perihelion, when the Sun is nearest, and 0.8 at aphelion.
+ * The value between the two is an estimate.
+ */
+export const sunSize = (cal: Gcal, ms: number): number => {
+  const before = cal.apsides.filter(a => a.at <= ms).at(-1)
+  const after = cal.apsides.find(a => a.at > ms)
+  const from = before ?? after!
+  const to = after ?? before!
+  const part = from === to ? 0 : (ms - from.at) / (to.at - from.at)
+  const eased = (1 - Math.cos(part * Math.PI)) / 2
+  return apsisSize(from) + (apsisSize(to) - apsisSize(from)) * eased
+}
 
 // The direction of one point of each icon as it is in icons.ts, in
 // degrees clockwise from up.
