@@ -104,12 +104,11 @@ let t = Date.now()
 let live = true
 /** true while time runs fast */
 let playing = false
-/** the speed of the wheel after a drag, in turns for each second */
-let velocity = 0
 
 let shownYear = -1
 let shownLunar = NaN
 let shownHash = ''
+let hashTimer: ReturnType<typeof setTimeout> | undefined
 let upright: Element[] = []
 
 const eventNames: Record<string, string> = {
@@ -190,7 +189,12 @@ const showPanel = (d: GDay) => {
   const hash = live ? '' : `#${d.iso}`
   if (hash !== shownHash) {
     shownHash = hash
-    history.replaceState(null, '', hash || location.pathname)
+    // Browsers limit how often a page can write the URL, and some throw
+    // an error past the limit. Write it when the date stops changing.
+    clearTimeout(hashTimer)
+    hashTimer = setTimeout(() => {
+      history.replaceState(null, '', shownHash || location.pathname)
+    }, 250)
   }
 }
 
@@ -226,7 +230,6 @@ const render = () => {
 const go = (ms: number) => {
   live = false
   playing = false
-  velocity = 0
   t = ms
   render()
 }
@@ -245,7 +248,6 @@ const goToDay = (isoDate: string) => {
 const goLive = () => {
   live = true
   playing = false
-  velocity = 0
   t = Date.now()
   render()
 }
@@ -253,7 +255,6 @@ const goLive = () => {
 const setPlaying = (on: boolean) => {
   playing = on
   if (on) live = false
-  velocity = 0
   $('play').setAttribute('aria-pressed', String(on))
   $('play').textContent = on ? '⏸ Stop' : '⏵ Run'
 }
@@ -269,11 +270,6 @@ const frame = (now: number) => {
     t += seconds * 3 * DAY
     if (t >= last) setPlaying(false)
     render()
-  } else if (velocity !== 0) {
-    t = timeAt(cal, turns(cal, t) + velocity * seconds)
-    velocity *= Math.exp(-seconds * 1.6)
-    if (Math.abs(velocity) < 0.0004) velocity = 0
-    render()
   }
   requestAnimationFrame(frame)
 }
@@ -288,7 +284,7 @@ setInterval(() => {
 // ---- controls ----
 
 const wheel = $<SVGSVGElement>('wheel')
-let drag: { angle: number; moved: number; time: number } | undefined
+let drag: { angle: number; moved: number } | undefined
 
 const angleOf = (e: PointerEvent) => {
   const box = wheel.getBoundingClientRect()
@@ -301,8 +297,7 @@ const angleOf = (e: PointerEvent) => {
 wheel.addEventListener('pointerdown', e => {
   wheel.setPointerCapture(e.pointerId)
   wheel.classList.add('dragging')
-  drag = { angle: angleOf(e), moved: 0, time: performance.now() }
-  velocity = 0
+  drag = { angle: angleOf(e), moved: 0 }
 })
 
 wheel.addEventListener('pointermove', e => {
@@ -311,35 +306,27 @@ wheel.addEventListener('pointermove', e => {
   // the change, in turns, from -0.5 to 0.5
   let change = (angle - drag.angle) / (2 * Math.PI)
   change -= Math.round(change)
-  const now = performance.now()
   drag.moved += Math.abs(change)
   if (drag.moved > 0.003) {
     live = false
     setPlaying(false)
     // a turn of the wheel in the direction of the clock is later
     t = timeAt(cal, turns(cal, t) + change)
-    const seconds = Math.max(0.008, (now - drag.time) / 1000)
-    velocity = 0.6 * velocity + 0.4 * (change / seconds)
-    render()
   }
   drag.angle = angle
-  drag.time = now
+  if (drag.moved > 0.003) render()
 })
 
 const endDrag = (e: PointerEvent) => {
   if (!drag) return
-  const { moved, time } = drag
+  const { moved } = drag
   drag = undefined
   wheel.classList.remove('dragging')
   if (moved <= 0.003) {
-    velocity = 0
     // a click on an icon goes to the start of that season
     const season = (e.target as Element).closest?.('.season')
     const at = Number((season as SVGElement | null)?.dataset.at)
     if (season && (e.target as Element).closest('.icon')) go(at)
-  } else if (performance.now() - time > 120) {
-    // the pointer was at rest before it went up
-    velocity = 0
   }
 }
 wheel.addEventListener('pointerup', endDrag)
