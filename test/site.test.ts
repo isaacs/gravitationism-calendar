@@ -388,15 +388,19 @@ describe('wheel', () => {
       )
     }
     assert.equal(svg.match(/class="wedge"/g)?.length, 8)
-    // one mark for each day or part of a day of each season
-    const days = cal.seasons
-      .filter(s => s.year === 2)
-      .reduce((sum, s) => sum + Math.ceil((s.end - s.at) / DAY), 0)
-    assert.equal(svg.match(/class="tick/g)?.length, days)
-    assert.greaterThanOrEqual(days, 365)
-    assert.lessThanOrEqual(days, 373)
-    // each season of 44 to 48 days has marks at days 0, 10, 20, 30, 40
-    assert.equal(svg.match(/class="tick ten"/g)?.length, 40)
+    // one mark at each local midnight of the year
+    const year = cal.years[g2]!
+    const firstDay = cal.dayOf(year.at)
+    const days = cal.dayOf(year.end) - firstDay
+    assert.equal(svg.match(/class="tick( week)?"/g)?.length, days)
+    assert(days === 365 || days === 366, `days in the year: ${days}`)
+    // a longer mark at the start of each Monday
+    let mondays = 0
+    for (let d = firstDay + 1; d <= firstDay + days; d++) {
+      if (new Date(d * DAY).getUTCDay() === 1) mondays++
+    }
+    assert.equal(svg.match(/class="tick week"/g)?.length, mondays)
+    assert(mondays === 52 || mondays === 53, `Mondays: ${mondays}`)
     // winter starts at the top, and its icon is there
     assert.contains(
       svg,

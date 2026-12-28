@@ -139,6 +139,18 @@ const iconPoint: Record<SeasonName, number> = {
 export const iconAngle = (name: SeasonName, turn: number): number =>
   Math.round((180 - turn * 360 - iconPoint[name]) * 100) / 100
 
+// the first instant of a local day, to the nearest second
+const dayStart = (cal: Gcal, day: number) => {
+  let before = (day - 1) * DAY
+  let after = (day + 1) * DAY
+  while (after - before > 1000) {
+    const mid = Math.floor((before + after) / 2)
+    if (cal.dayOf(mid) < day) before = mid
+    else after = mid
+  }
+  return after
+}
+
 /**
  * The parts of the wheel that are the same for all of a year: the
  * seasons, the days, the icons, the perihelion, and the aphelion.
@@ -159,13 +171,14 @@ export const yearSvg = (cal: Gcal, index: number): string => {
       `<text class="season-name"><textPath href="#${id}" startOffset="50%">` +
         `${capitalize(s.name)}</textPath></text>`,
     )
-    // one mark for each day, and a longer mark for each 10 days
-    for (let d = 0; s.at + d * DAY < s.end; d++) {
-      const t = part(s.at + d * DAY)
-      const r = d === 0 ? R.moonIn : d % 10 === 0 ? R.tick : R.tick - 9
+    // One mark at the start of each local day, and a longer mark at
+    // the start of each Monday.
+    for (let day = cal.dayOf(s.at) + 1; day <= cal.dayOf(s.end); day++) {
+      const ms = dayStart(cal, day)
+      const week = new Date(day * DAY).getUTCDay() === 1
       out.push(
-        `<path class="tick${d % 10 === 0 ? ' ten' : ''}" ` +
-          `d="M${xy(t, R.wedge + 3)}L${xy(t, r)}"/>`,
+        `<path class="tick${week ? ' week' : ''}" d="M` +
+          `${xy(part(ms), R.wedge + 3)}L${xy(part(ms), week ? R.tick : R.tick - 9)}"/>`,
       )
     }
     out.push(
