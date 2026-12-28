@@ -13,6 +13,7 @@ import {
   type Packed,
 } from './gcal.ts'
 import { icons } from './icons.ts'
+import { dayLength, skySvg } from './sky.ts'
 import {
   lunarPart,
   lunarSvg,
@@ -44,18 +45,11 @@ const last =
 // ---- the parts of the drawing that do not change ----
 
 const halo: string[] = ['<circle r="492"/><circle r="462"/>']
-for (let i = 0; i < 72; i++) {
-  const [x0, y0] = point(i / 72, i % 9 === 0 ? 462 : 478)
-  const [x1, y1] = point(i / 72, 492)
+// one mark for each hour of the day, and a longer mark for each 6 hours
+for (let i = 0; i < 24; i++) {
+  const [x0, y0] = point(i / 24, i % 6 === 0 ? 462 : 478)
+  const [x1, y1] = point(i / 24, 492)
   halo.push(`<path d="M${x0} ${y0}L${x1} ${y1}"/>`)
-}
-// 8 small gems, one for each solar event
-for (let i = 0; i < 8; i++) {
-  const [x, y] = point(i / 8 + 1 / 16, 477)
-  halo.push(
-    `<path class="gem" transform="translate(${x} ${y}) rotate(${-i * 45 - 22.5})" ` +
-      `d="M0 -9L5 0L0 9L-5 0Z"/>`,
-  )
 }
 $('halo').innerHTML = halo.join('')
 
@@ -96,6 +90,7 @@ $('seasons').innerHTML = seasonNames
   .join('')
 
 const dateInput = $<HTMLInputElement>('date')
+const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
 
 // ---- the state ----
 
@@ -108,6 +103,7 @@ let playing = false
 
 let shownYear = -1
 let shownLunar = NaN
+let shownSky = NaN
 let shownHash = ''
 let hashTimer: ReturnType<typeof setTimeout> | undefined
 let upright: Element[] = []
@@ -123,13 +119,24 @@ const eventNames: Record<string, string> = {
   samhain: 'Samhain cross-quarter',
 }
 
-const when = (ms: number) =>
-  new Date(ms).toLocaleString(undefined, {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  })
+// the local time of day on a 24 hour clock, such as "1:25" or "16:52"
+const time = (ms: number) => {
+  const d = new Date(ms)
+  return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`
+}
 
 const days = (n: number) => `${n} day${n === 1 ? '' : 's'}`
+
+// The day and time that the month of a day started, as a Gravitationism
+// date such as "G2 Samhain 31, at 16:52".
+const monthStart = (d: GDay) => {
+  const m = cal.at(d.month.at)
+  return (
+    `G${m.year} ${capitalize(m.season.name)}` +
+    (m.seasonDay ? ` ${m.seasonDay}` : '') +
+    `, at ${time(d.month.at)}`
+  )
+}
 
 const showPanel = (d: GDay) => {
   document.body.dataset.season = d.season.name
@@ -153,8 +160,9 @@ const showPanel = (d: GDay) => {
   $('season-bar').style.width =
     `${(100 * (t - d.season.at)) / (d.season.end - d.season.at)}%`
   $('season-sun').textContent =
-    `${eventNames[d.season.name]}: ${when(d.season.at)}. ` +
-    `Sun at λ ≈ ${solarLongitude(d.season, t).toFixed(3)}τ`
+    `${eventNames[d.season.name]} at ${time(d.season.at)}. ` +
+    `Sun at λ ≈ ${solarLongitude(d.season, t).toFixed(3)}τ. ` +
+    `Day length ${dayLength(t)}`
 
   const part = lunarPart(cal, t)
   $('moon-lit').setAttribute('d', moonPath(part))
@@ -165,7 +173,7 @@ const showPanel = (d: GDay) => {
     `Day ${d.lunarDay}. This month has ${days(d.monthLength)}`
   $('month-bar').style.width = `${100 * part}%`
   $('moon-phase').textContent =
-    `${phaseName(part)}. This month started at ${when(d.month.at)}`
+    `${phaseName(part)}. This month started on ${monthStart(d)}`
 
   const next = cal.seasons[cal.seasons.indexOf(d.season) + 1]
   const until = cal.dayOf(d.season.end) - d.day
@@ -173,7 +181,7 @@ const showPanel = (d: GDay) => {
     `Next: ${capitalize(next?.name ?? 'winter')}`
   $('next-when').textContent =
     `${until === 1 ? 'Tomorrow' : `In ${days(until)}`}, ` +
-    `${eventNames[next?.name ?? 'winter']} at ${when(d.season.end)}`
+    `at ${time(d.season.end)}`
   const year = cal.years.find(y => y.year === d.year)
   $('year-day').textContent = year
     ? `Day ${d.day - cal.dayOf(year.at)} of year G${d.year}, which has ` +
@@ -187,6 +195,11 @@ const showPanel = (d: GDay) => {
     )
   }
   if (document.activeElement !== dateInput) dateInput.value = d.iso
+  // the JSON link is for the shown date, in the zone of the browser
+  const json = `api/date?date=${d.iso}&tz=${encodeURIComponent(zone)}`
+  if ($('json').getAttribute('href') !== json) {
+    $('json').setAttribute('href', json)
+  }
   const hash = live ? '' : `#${d.iso}`
   if (hash !== shownHash) {
     shownHash = hash
@@ -212,6 +225,11 @@ const render = () => {
   if (!(Math.abs(t - shownLunar) < DAY / 8)) {
     shownLunar = t
     $('lunar').innerHTML = lunarSvg(cal, t)
+  }
+  // the length of the day changes a little with each day that goes by
+  if (!(Math.abs(t - shownSky) < DAY / 4)) {
+    shownSky = t
+    $('sky').innerHTML = skySvg(t)
   }
   const degrees = (turn - index) * 360
   $('spin').setAttribute('transform', `rotate(${degrees})`)

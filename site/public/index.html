@@ -57,7 +57,8 @@
             </filter>
           </defs>
 
-          <g id="halo" class="drift"></g>
+          <g id="sky"></g>
+          <g id="halo"></g>
           <circle class="orbit" r="352" />
           <circle class="orbit" r="292" />
 
@@ -78,7 +79,6 @@
             <path class="needle bright" d="M0 -452L0 -470" />
             <path class="arrow" d="M0 -446L-9 -464L9 -464Z" />
             <circle class="earth" cy="-279" r="8" filter="url(#glow)" />
-            <text class="now-label" y="-478">NOW</text>
           </g>
         </svg>
         <p class="hint">
@@ -201,7 +201,7 @@
         ·
         <a href="solar-events.ics">Solar calendar feed</a> ·
         <a href="months.ics">Lunar calendar feed</a> ·
-        <a href="api/date">JSON</a>
+        <a id="json" href="api/date">JSON</a>
       </p>
     </footer>
   </body>

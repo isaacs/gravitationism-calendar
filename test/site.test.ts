@@ -31,6 +31,16 @@ import {
   turns,
   yearSvg,
 } from '../site/src/wheel.ts'
+import {
+  altitude,
+  dayLength,
+  declination,
+  halfDay,
+  LATITUDE,
+  SKY,
+  skyColor,
+  skySvg,
+} from '../site/src/sky.ts'
 import worker from '../site/worker.ts'
 import {
   endDay,
@@ -541,6 +551,121 @@ describe('wheel', () => {
     for (const [part, name] of cases) {
       assert.equal(phaseName(part), name, String(part))
     }
+  })
+})
+
+describe('sky', () => {
+  const at = (name: string) =>
+    cal.seasons.find(s => s.year === 2 && s.name === name)!.at
+  const pink = 'rgb(255 79 154)'
+  const cyan = 'rgb(47 230 255)'
+
+  test('the declination agrees with the solar events of the data', () => {
+    for (const s of cal.seasons) {
+      const d = declination(s.at)
+      const want =
+        s.name === 'summer'
+          ? 23.44
+          : s.name === 'winter'
+            ? -23.44
+            : s.name === 'spring' || s.name === 'autumn'
+              ? 0
+              : undefined
+      if (want === undefined) continue
+      assert(
+        Math.abs(d - want) < 0.02,
+        `${s.name} of G${s.year}: ${d}, not near ${want}`,
+      )
+    }
+  })
+
+  test('the Sun is highest at solar noon', () => {
+    const noon = altitude(LATITUDE, 10, 0)
+    assert(Math.abs(noon - (90 - LATITUDE + 10)) < 1e-9, `noon: ${noon}`)
+    assert(altitude(LATITUDE, 10, 3) < noon)
+    assert.equal(altitude(LATITUDE, 10, 3), altitude(LATITUDE, 10, -3))
+    assert(altitude(LATITUDE, 10, 12) < 0)
+  })
+
+  test('the length of the day at Oakland', () => {
+    // from sunrise to sunset: near 14 h 47 min at the summer solstice,
+    // 9 h 33 min at the winter solstice, 12 h 9 min at an equinox
+    const hours = (name: string) =>
+      2 * halfDay(LATITUDE, declination(at(name)))
+    const near = (name: string, want: number) =>
+      assert(
+        Math.abs(hours(name) - want) < 0.05,
+        `${name}: ${hours(name)} hours, not near ${want}`,
+      )
+    near('summer', 14 + 47 / 60)
+    near('winter', 9 + 33 / 60)
+    near('spring', 12 + 9 / 60)
+    near('autumn', 12 + 9 / 60)
+    // at the altitude of sunrise, the center of the Sun is 0.833
+    // degrees below the horizon
+    const d = declination(at('summer'))
+    const rise = altitude(LATITUDE, d, halfDay(LATITUDE, d))
+    assert(Math.abs(rise + 0.833) < 1e-9, `at sunrise: ${rise}`)
+  })
+
+  test('the length of the day as text', () => {
+    assert.match(dayLength(at('summer')), /^14 h 4[5-9] min$/)
+    assert.match(dayLength(at('winter')), /^9 h 3[1-5] min$/)
+    assert.equal(dayLength(at('summer'), 80), '24 h 0 min')
+    assert.equal(dayLength(at('winter'), 80), '0 h 0 min')
+  })
+
+  test('near a pole, the Sun can stay up or stay down', () => {
+    assert.equal(halfDay(80, 23), 12)
+    assert.equal(halfDay(80, -23), 0)
+  })
+
+  test('the sky is pink at the horizon and cyan when the Sun is high', () => {
+    assert.equal(skyColor(0), pink)
+    assert.equal(skyColor(-0.833), pink)
+    assert.equal(skyColor(4), 'rgb(255 138 61)')
+    assert.equal(skyColor(7), 'rgb(255 174 82)')
+    assert.equal(skyColor(25), cyan)
+    assert.equal(skyColor(75), cyan)
+  })
+
+  test('the day part of the ring is longer in summer', () => {
+    const fills = (ms: number) =>
+      [...skySvg(ms).matchAll(/fill="(rgb[^"]+)"/g)].map(m => m[1])
+    for (const name of ['summer', 'winter']) {
+      const f = fills(at(name))
+      assert.equal(f.length, 120)
+      assert.equal(f[0], pink)
+      assert.equal(f[119], pink)
+      assert.equal(f[60], cyan)
+      // the colors are the same before and after solar noon
+      assert.deepEqual(f.slice(0, 60), f.slice(60).reverse())
+    }
+    const cyans = (name: string) =>
+      fills(at(name)).filter(c => c === cyan).length
+    assert(cyans('summer') > cyans('winter'))
+    // the angle from the top, in degrees, of the start of a path
+    const startAngle = (name: string, fill: string) => {
+      const [, x, y] = skySvg(at(name)).match(
+        new RegExp(`<path fill="${fill}[^>]* d="M(\\S+) (\\S+)A`),
+      )!
+      const r = Math.hypot(Number(x), Number(y))
+      assert(Math.abs(r - SKY.out) < 0.01, `radius: ${r}`)
+      return (Math.acos(-Number(y) / r) * 180) / Math.PI
+    }
+    for (const name of ['summer', 'winter']) {
+      // the part that shows in full is from sunrise to sunset
+      const day = startAngle(name, '#fff')
+      const hours = halfDay(LATITUDE, declination(at(name)))
+      assert(Math.abs(day - hours * 15) < 0.01, `${name} day: ${day}`)
+      // the color goes 15 degrees more, and fades in that distance
+      const all = startAngle(name, 'rgb')
+      assert(Math.abs(all - day - 15) < 0.01, `${name} fade: ${all - day}`)
+    }
+    assert(startAngle('summer', '#fff') > 90, 'more than half in summer')
+    assert(startAngle('winter', '#fff') < 90, 'less than half in winter')
+    // the fade does not go past solar midnight
+    assert.contains(skySvg(at('summer'), 80), 'd="M0 492A')
   })
 })
 

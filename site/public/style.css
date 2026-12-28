@@ -221,10 +221,11 @@ main {
   stroke-width: 1.5;
   fill: none;
 }
-#halo .gem {
-  fill: var(--gold);
-  stroke: none;
-  opacity: 0.8;
+#sky {
+  opacity: 0.85;
+}
+#sky path {
+  stroke-width: 0.6;
 }
 #halo circle {
   fill: none;
@@ -394,13 +395,6 @@ main {
   fill: #7fd0ff;
   stroke: #fff;
   stroke-width: 2;
-}
-.now-label {
-  fill: var(--gold);
-  font-family: var(--mono);
-  font-size: 15px;
-  letter-spacing: 0.3em;
-  text-anchor: middle;
 }
 
 /* ---- the panel ---- */
