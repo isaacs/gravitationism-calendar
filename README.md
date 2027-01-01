@@ -155,7 +155,7 @@ and then pull them out of the `./ics` folder.
 The `site` folder has a web page that shows the wheel of the year
 for the current date. You can drag the wheel, or enter an ISO
 date, to see other dates. It runs as a Cloudflare Worker with
-static assets.
+static assets. See it live at <https://gravitationism.izs.me>
 
 ```
 npm run site:dev     # run it on this computer
