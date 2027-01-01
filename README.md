@@ -137,8 +137,8 @@ days in different time zones.
 If you're in the US/Pacific time zone, and want this data in your
 calendar app, you can subscribe to these two calendar feeds:
 
-- https://izs.me/solar-events.ics
-- https://izs.me/months.ics
+- https://gravitationism.izs.me/solar-events.ics
+- https://gravitationism.izs.me/months.ics
 
 To generate the ICS feeds for your time zone if you're not in
 US/Pacific, run:
